@@ -395,6 +395,10 @@ button.act.small{width:auto;margin:0 3px 0 auto;padding:10px 14px;font-size:10px
 .stnote{background:rgba(255,236,160,.18);border:2px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:13.5px;margin:0 auto 14px;max-width:560px;text-align:center}
 #start .decksel{justify-content:center;width:100%;max-width:460px;background:rgba(10,26,38,.55);border:2px solid var(--line);border-radius:8px;padding:6px 8px;color:#fff}
 #start .decksel .chip{font-size:12px;padding:4px 8px}
+.lvsel .chip.lv{display:inline-flex;align-items:center;gap:5px;text-align:left}
+.lvsel .chip.lv img{width:24px;height:16px;image-rendering:pixelated;border-radius:2px;flex:none}
+.lvsel .chip.lv span{display:flex;flex-direction:column;line-height:1.1}
+.lvsel .chip.lv i{margin:1px 0 0;font-size:9.5px;font-weight:400;opacity:.85}
 #bFilters{display:flex;flex-direction:column;gap:4px}
 #bFilters[hidden]{display:none}
 .bbody{flex:1;overflow-y:auto;padding:18px 6px 34px;-webkit-overflow-scrolling:touch;border-top:2px solid var(--table-edge)}
@@ -998,7 +1002,7 @@ button.link:hover{color:#ffe14a}
   <div class="rules">
     <ul>
       <li>🪱 Co turę masz o 1 <b>przynętę</b> więcej (maks. 8) i nią płacisz za karty.</li>
-      <li><b>Przeciągnij kartę na stół</b>, a rybę z poświatą na cel, żeby zaatakować. <b>Rany znikają na koniec tury.</b></li>
+      <li><b>Przeciągnij kartę na stół</b>, a rybę z poświatą na cel, żeby zaatakować. <b>Rany ryb zostają</b>, aż ryba zginie.</li>
       <li>Otoczenia (maks. 2) wzmacniają ryby ze swojej wody. Zasadzki (maks. 2) odpalają się same.</li>
       <li>🎣 Raz na turę złów rybę z łowiska: na stół albo do siatki. ☁️ Raz na turę możesz też za 2 przynęty zmienić pogodę na tę z prognozy.</li>
       <li>⛵ <b>Łódka:</b> masz łódkę z 20 punktami życia, a atak ryby na rywala ją uszkadza. Wygrywasz, gdy zatopisz łódkę rywala albo gdy uzbierasz <b>30 kg</b> ryb. Ryba, która ginie atakując, nie trafia do siatki rywala.</li>
@@ -1010,13 +1014,14 @@ button.link:hover{color:#ffe14a}
     <div class="px-pnl" id="menuStat"></div>
     <div class="px-pnlp rules"><div class="pnlh">JAK GRAĆ</div><ul>
       <li>🪱 Co turę masz o 1 <b>przynętę</b> więcej (maks. 8) i nią płacisz za karty.</li>
-      <li><b>Przeciągnij kartę na stół</b>, a rybę na cel, żeby zaatakować. Rany znikają na koniec tury.</li>
+      <li><b>Przeciągnij kartę na stół</b>, a rybę na cel, żeby zaatakować. Rany ryb zostają.</li>
       <li>Otoczenia wzmacniają ryby ze swojej wody, zasadzki odpalają się same.</li>
       <li>🎣 Raz na turę łowisz z łowiska i możesz zmienić pogodę (2 🪱).</li>
       <li><b>Wygrywasz</b>, gdy zatopisz łódkę rywala (20 życia) albo gdy uzbierasz <b>30 kg</b> ryb.</li></ul></div>
   </aside>
   <div class="btns">
     <div class="decksel" id="deckSel"></div>
+    <div class="decksel lvsel" id="lvSel"></div>
     <button class="act pb" id="go">Graj z komputerem</button>
     <div class="menu-row"><button class="act pb alt" id="cupBtn">🏆 Zawody</button><button class="act pb alt" id="onlBtn">🌐 Online</button></div>
     <div class="menu-row"><button class="act pb alt" id="deckBtn">🃏 Talia</button><button class="act pb alt" id="packBtn">🎁 Paczki</button></div>
@@ -1081,7 +1086,7 @@ const CARDS=[
  // --- glebiny ---
  {id:'latarnik',w:2,kwd:'HIPNOZA',short:'',type:'fish',name:'Latarnik',hab:'glebiny',cost:2,atk:2,hp:2,n:2,rar:1,txt:'Wejście: najsilniejsza ryba rywala traci następny atak.',
   s:{rx:6,ry:4,m:'#4a3c75',b:'#6a5a99',f:'#2f2650',o:'#0b0818',lure:1,teeth:1,cx:12}},
- {id:'matwa',w:3,kwd:'ATRAMENT',short:'',type:'fish',name:'Mątwa',hab:'glebiny',cost:3,atk:3,hp:2,n:2,rar:1,ink:1,txt:'Atrament: pierwsze obrażenia w każdej turze znikają.',
+ {id:'matwa',w:3,kwd:'ATRAMENT',short:'',type:'fish',name:'Mątwa',hab:'glebiny',cost:3,atk:2,hp:2,n:2,rar:1,ink:1,txt:'Atrament: pierwsze obrażenia w każdej turze znikają.',
   s:{rx:7,ry:3,m:'#b25ac7',b:'#e0a6ee',f:'#8a3aa0',st:'#f3d0fa',o:'#2c0d36',tent:1,spots:1,cx:11}},
  {id:'kalmar',w:6,kwd:'STRAŻNIK',short:'',type:'fish',name:'Kałamarnica',hab:'glebiny',cost:4,atk:3,hp:5,n:1,rar:2,guard:1,txt:'Strażnik: rywal musi najpierw atakować ją.',
   s:{rx:7,ry:3,m:'#c23b3b',b:'#f08a7a',f:'#8a1f1f',st:'#ffd0c8',o:'#2a0808',tent:1,spots:1,cx:11}},
@@ -1092,7 +1097,7 @@ const CARDS=[
   s:{rx:6,ry:4,m:'#6f7f8f',b:'#e0453a',f:'#4f5d6b',o:'#1a1f26',teeth:1,fin:2,cx:12}},
  {id:'losos',w:4,kwd:'SKOK',short:'',type:'fish',name:'Łosoś',hab:'rzeka',cost:2,atk:2,hp:2,n:2,rar:1,txt:'Wejście: dobierz kartę.',
   s:{rx:9,ry:3,m:'#e8828a',b:'#f6d2d0',f:'#b85a63',o:'#3a1418',spots:1,fin:2}},
- {id:'koi',w:3,kwd:'SZCZĘŚCIE',short:'',type:'fish',name:'Złota koi',hab:'rzeka',cost:3,atk:2,hp:5,n:1,rar:3,txt:'Na koniec twojej tury: Naprawa 2.',
+ {id:'koi',w:3,kwd:'SZCZĘŚCIE',short:'',type:'fish',name:'Złota koi',hab:'rzeka',cost:3,atk:2,hp:4,n:1,rar:3,txt:'Na koniec twojej tury: Naprawa 2.',
   s:{rx:8,ry:4,m:'#f5b301',b:'#ffe07a',f:'#fff4d6',st:'#ffffff',o:'#3d2a00',stripes:[10,15],fin:2}},
  {id:'szczupak',w:6,kwd:'ZASADZKA',short:'',type:'fish',name:'Szczupak',hab:'rzeka',hab2:'jezioro',cost:4,atk:4,hp:4,n:1,rar:2,txt:'Zasadzka: +2 obrażeń przeciw rybom z atakiem do 3.',
   s:{rx:10,ry:2,m:'#4f7a3a',b:'#cfe0a0',f:'#3a5a2a',st:'#a8c96a',o:'#14220c',spots:1,teeth:1}},
@@ -1103,10 +1108,10 @@ const CARDS=[
   s:{shape:'coral',o:'#5a2016'}},
  {id:'env_glebiny',kwd:'',short:'ryby z głębin +2 życia',type:'env',name:'Głębiny',hab:'glebiny',cost:2,n:2,rar:1,txt:'Twoje ryby z głębin: +2 życia. Nowe są nietykalne przez 1 turę.',
   s:{shape:'abyss',o:'#0b0818',flat:1}},
- {id:'env_rzeka',kwd:'',short:'ryby z rzeki +1 życia, Skok',type:'env',name:'Rzeka',hab:'rzeka',cost:2,n:2,rar:1,txt:'Twoje ryby z rzeki: +1 życia i Skok (od razu atakują ryby).',
+ {id:'env_rzeka',kwd:'',short:'ryby z rzeki: Skok',type:'env',name:'Rzeka',hab:'rzeka',cost:2,n:2,rar:1,txt:'Twoje ryby z rzeki mają Skok (od razu atakują ryby).',
   s:{shape:'reeds',o:'#14220c'}},
  // --- sztuczki ---
- {id:'siec',kwd:'',short:'unieruchom rybę',type:'spell',name:'Sieć',hab:'spec',cost:1,n:1,rar:2,txt:'Ryba rywala nie zaatakuje w jego następnej turze.',
+ {id:'siec',kwd:'',short:'unieruchom rybę',type:'spell',name:'Sieć',hab:'spec',cost:0,n:1,rar:2,txt:'Ryba rywala nie zaatakuje w jego następnej turze.',
   s:{shape:'net',o:'#3a2e14'}},
  {id:'wedka',kwd:'',short:'złów rybę (atk ≤3)',type:'spell',name:'Wędka',hab:'spec',cost:3,n:1,rar:2,txt:'Zniszcz rybę rywala z atakiem 3 lub mniej.',
   s:{shape:'hook',a:'#9aa6b0',o:'#20262c'}},
@@ -1119,11 +1124,11 @@ const CARDS=[
   s:{rx:8,ry:4,m:'#b08a3a',b:'#ead48e',f:'#8a6a2a',st:'#d8b060',o:'#2e220a',spots:1,fin:2,whisk:1}},
  {id:'sum',w:6,type:'fish',pack:'europa',name:'Sum',hab:'jezioro',hab2:'rzeka',cost:5,atk:4,hp:5,n:1,rar:2,txt:'Łup (gdy zabije rybę): Naprawa 2.',
   s:{rx:10,ry:3,m:'#55554a',b:'#b0b0a0',f:'#3a3a32',o:'#141410',whisk:1,teeth:1}},
- {id:'jesiotr',w:6,type:'fish',pack:'europa',name:'Jesiotr',hab:'rzeka',cost:6,atk:5,hp:8,n:1,rar:3,txt:'Pancerz: dostaje o 1 mniej obrażeń.',
+ {id:'jesiotr',w:6,type:'fish',pack:'europa',name:'Jesiotr',hab:'rzeka',cost:6,atk:4,hp:7,n:1,rar:3,txt:'Pancerz: dostaje o 1 mniej obrażeń.',
   s:{rx:11,ry:2,m:'#6a7a86',b:'#c8d2d8',f:'#4a5a66',st:'#eef3f6',o:'#1a2228',spots:1,whisk:1,snout:1}},
  {id:'sledz',w:1,type:'fish',pack:'europa',name:'Śledź',hab:'rafa',cost:2,atk:1,hp:2,n:2,rar:1,txt:'Wejście: wypływa za nim drugi śledź.',
   s:{rx:8,ry:2,m:'#4a7aa8',b:'#e8eef5',f:'#3a5a7a',o:'#14243a',fin:1}},
- {id:'siec_ryb',type:'spell',pack:'europa',name:'Sieć rybacka',hab:'spec',cost:1,n:1,rar:2,nt:1,txt:'Ryby rywala z atakiem do 2 tracą następny atak.',
+ {id:'siec_ryb',type:'spell',pack:'europa',name:'Sieć rybacka',hab:'spec',cost:1,n:1,rar:2,nt:1,txt:'Ryby rywala z atakiem do 3 tracą następny atak.',
   s:{shape:'net',o:'#3a2e14'}},
  {id:'pstrag',kwd:'',w:2,type:'fish',pack:'europa',name:'Pstrąg',hab:'rzeka',cost:2,atk:3,hp:2,n:2,rar:1,txt:'Zwykła ryba bez zdolności.',
   s:{rx:9,ry:3,m:'#a8a462',b:'#f2e8c8',f:'#8a8a5a',o:'#1e2414',spots:1,fin:2}},
@@ -1136,11 +1141,11 @@ const CARDS=[
  // ===== Jezioro =====
  {id:'plotka',kwd:'',w:1,type:'fish',pack:'jezioro',name:'Płotka',hab:'jezioro',cost:1,atk:1,hp:2,n:2,rar:1,txt:'Zwykła ryba bez zdolności.',
   s:{rx:7,ry:3,m:'#a8b8b8',b:'#f0f2ea',f:'#e0603a',o:'#1a2228',fin:2}},
- {id:'sum_olbrzym',w:6,type:'fish',pack:'jezioro',name:'Sum olbrzym',hab:'jezioro',cost:6,atk:5,hp:6,n:1,rar:3,txt:'Wejście: najcięższa ryba z łowiska idzie do twojej siatki.',
+ {id:'sum_olbrzym',w:6,type:'fish',pack:'jezioro',name:'Sum olimpijczyk',hab:'jezioro',cost:6,atk:5,hp:6,n:1,rar:3,txt:'Wejście: najcięższa ryba z łowiska idzie do twojej siatki.',
   s:{rx:11,ry:4,m:'#4a4a3e',b:'#bab6a0',f:'#3a3a30',o:'#141410',whisk:1}},
  {id:'env_jezioro',kwd:'',short:'ryby z jeziora +1 ataku',type:'env',pack:'jezioro',name:'Jezioro',hab:'jezioro',cost:2,n:2,rar:1,txt:'Twoje ryby z jeziora: +1 ataku. Łowisz o 1 przynętę taniej.',
   s:{shape:'reeds',o:'#2a1a04'}},
- {id:'sielawa',w:1,type:'fish',pack:'jezioro',name:'Sielawa',hab:'jezioro',cost:1,atk:1,hp:1,n:2,rar:1,txt:'Wejście: twój następny połów w tej turze kosztuje 2 mniej.',
+ {id:'sielawa',w:1,type:'fish',pack:'jezioro',name:'Sielawa',hab:'jezioro',cost:1,atk:1,hp:1,n:2,rar:1,txt:'Wejście: twój następny połów w tej turze kosztuje 1 mniej.',
   s:{rx:8,ry:2,m:'#b8c8c8',b:'#f4f6f2',f:'#8a9aa0',o:'#1a2228',fin:1}},
  {id:'leszcz',kwd:'',w:4,type:'fish',pack:'jezioro',name:'Leszcz',hab:'jezioro',cost:2,atk:2,hp:3,n:2,rar:1,txt:'Zwykła ryba bez zdolności.',
   s:{rx:7,ry:5,m:'#a8884a',b:'#e8d6a0',f:'#5a4a32',o:'#2a2010',fin:2}},
@@ -1162,13 +1167,13 @@ const CARDS=[
  // ===== Azja =====
  {id:'bojownik',w:1,type:'fish',pack:'azja',name:'Bojownik',hab:'rzeka',cost:2,atk:3,hp:1,n:2,rar:1,noFace:1,txt:'Pojedynek: atakuje tylko ryby.',
   s:{rx:5,ry:3,cx:14,m:'#c82a5a',b:'#e84a7a',f:'#7a2aa8',o:'#2a0a1a',fin:3,tl:7}},
- {id:'strzelczyk',w:2,type:'fish',pack:'azja',name:'Strzelczyk',hab:'rzeka',cost:2,atk:2,hp:2,n:2,rar:1,txt:'Wejście: 2 obrażeń rybie rywala.',
+ {id:'strzelczyk',w:2,type:'fish',pack:'azja',name:'Strzelczyk',hab:'rzeka',cost:3,atk:2,hp:2,n:2,rar:1,txt:'Wejście: 2 obrażeń rybie rywala.',
   s:{rx:7,ry:4,m:'#dcdcb4',b:'#f6f6e2',f:'#2a2a2a',st:'#2a2a2a',o:'#1a1a14',stripes:[10,14,17],fin:2,cx:12,squirt:1}},
  {id:'fugu',w:2,type:'fish',pack:'azja',name:'Fugu',hab:'rafa',cost:3,atk:1,hp:3,n:2,rar:1,txt:'Trucizna: ryba, która ją zabije, też ginie.',
   s:{rx:6,ry:5,m:'#c8b890',b:'#f5ecd0',f:'#8a7a50',st:'#4a3a1a',o:'#2e2614',spikes:1,spots:1,cx:12}},
- {id:'arowana',w:4,type:'fish',pack:'azja',name:'Arowana',hab:'rzeka',cost:5,atk:4,hp:6,n:1,rar:3,txt:'Wejście: 2 górne karty talii weź lub daj na spód. Ginąc, wraca na rękę.',
+ {id:'arowana',w:4,type:'fish',pack:'azja',name:'Arowana',hab:'rzeka',cost:6,atk:4,hp:6,n:1,rar:3,txt:'Wejście: spójrz na 2 górne karty talii, jedną weź, drugą daj na spód. Ginąc, wraca na rękę.',
   s:{rx:11,ry:3,m:'#d8a020',b:'#f5d060',f:'#c87a10',st:'#fff0a0',o:'#3a2400',spots:1,whisk:1,fin:2}},
- {id:'monsun',type:'spell',pack:'azja',name:'Monsun',hab:'spec',cost:3,n:1,rar:2,nt:1,txt:'Do twojej następnej tury twoje ryby dostają o 1 mniej obrażeń.',
+ {id:'monsun',type:'spell',pack:'azja',name:'Monsun',hab:'spec',cost:1,n:1,rar:2,nt:1,txt:'Do twojej następnej tury twoje ryby dostają o 1 mniej obrażeń. Dobierz kartę.',
   s:{shape:'storm',noBolt:1,o:'#20262c'}},
  // ===== Głębiny =====
  {id:'topor',w:1,type:'fish',pack:'glebiny',name:'Ryba-topór',hab:'glebiny',cost:1,atk:1,hp:1,n:2,rar:1,camo:1,txt:'Kamuflaż: nie można jej atakować, dopóki masz inną rybę.',
@@ -1179,7 +1184,7 @@ const CARDS=[
   s:{rx:9,ry:4,cx:12,m:'#23233a',b:'#3a3a58',f:'#14141f',o:'#000000',teeth:1,tl:2,dots:[[1,7,'#ff4a7a'],[1,8,'#ff4a7a']]}},
  {id:'rekin_wielkogeb',w:6,type:'fish',pack:'glebiny',name:'Rekin wielkogębowy',hab:'glebiny',cost:4,atk:3,hp:5,n:1,rar:2,txt:'Na początku twojej tury łódka rywala dostaje 1 obrażeń.',
   s:{rx:10,ry:4,m:'#5e4a48',b:'#b8a8a0',f:'#2e2224',o:'#120a0a'}},
- {id:'wampirzyca',w:3,type:'fish',pack:'glebiny',name:'Wampirzyca',hab:'glebiny',cost:4,atk:3,hp:5,n:1,rar:3,txt:'Ile obrażeń zada, o tyle naprawia twoją łódkę (Naprawa).',
+ {id:'wampirzyca',w:3,type:'fish',pack:'glebiny',name:'Wampirzyca',hab:'glebiny',cost:4,atk:3,hp:4,n:1,rar:3,txt:'Ile obrażeń zada, o tyle naprawia twoją łódkę (Naprawa).',
   s:{rx:7,ry:3,cx:11,m:'#8a1a2a',b:'#c83a4a',f:'#5a0a1a',st:'#ffb0c0',o:'#1a0005',tent:1,spots:1}},
  {id:'rekin_goblin',kwd:'',w:6,type:'fish',pack:'glebiny',name:'Rekin goblin',hab:'glebiny',cost:5,atk:4,hp:7,n:1,rar:2,txt:'Zwykła ryba bez zdolności.',
   s:{rx:10,ry:3,m:'#e8a0a8',b:'#f8d6da',f:'#c88088',o:'#3a1a1e',fin:3,teeth:1,snout:1}},
@@ -1187,27 +1192,27 @@ const CARDS=[
   s:{shape:'dark',o:'#0b0818'}},
  // ===== Sklep wędkarski (sztuczki i zasadzki) =====
  {id:'zaneta',type:'spell',pack:'sklep',name:'Zanęta',hab:'spec',cost:0,n:2,rar:1,nt:1,txt:'Następna ryba zagrana w tej turze kosztuje 1 mniej.'},
- {id:'boja',type:'spell',pack:'sklep',name:'Boja',hab:'spec',cost:1,n:2,rar:1,txt:'Wybrana ryba bez Strażnika zostaje Strażnikiem.'},  {id:'haczyk',type:'spell',pack:'sklep',name:'Ostry haczyk',hab:'spec',cost:1,n:2,rar:1,txt:'Twoja ryba ma +2 ataku do końca tury.'},
+ {id:'boja',type:'spell',pack:'sklep',name:'Boja',hab:'spec',cost:0,n:2,rar:1,txt:'Wybrana ryba bez Strażnika zostaje Strażnikiem.'},  {id:'haczyk',type:'spell',pack:'sklep',name:'Ostry haczyk',hab:'spec',cost:1,n:2,rar:1,txt:'Twoja ryba ma +2 ataku do końca tury.'},
  {id:'ciezarek',type:'spell',pack:'sklep',name:'Ciężarek',hab:'spec',cost:1,n:2,rar:1,txt:'Wsuń pod swoją rybę: ma +3 życia.'},
- {id:'podbierak',type:'spell',pack:'sklep',name:'Podbierak',hab:'spec',cost:1,n:2,rar:1,txt:'Weź swoją rybę ze stołu z powrotem na rękę. Dobierz kartę.'},
+ {id:'podbierak',type:'spell',pack:'sklep',name:'Podbierak',hab:'spec',cost:0,n:2,rar:1,txt:'Weź swoją rybę ze stołu z powrotem na rękę. Dobierz kartę.'},
  {id:'splawik',type:'spell',pack:'sklep',name:'Spławik',hab:'spec',cost:1,n:2,rar:1,txt:'Wskazana ryba rywala z życiem do 5 ginie na początku twojej tury.'},
  {id:'blystka',type:'spell',pack:'sklep',name:'Błystka',hab:'spec',cost:2,n:2,rar:1,nt:1,txt:'Wystaw Błystkę 0/4 ze Strażnikiem.'},
  {id:'echosonda',type:'spell',pack:'sklep',name:'Echosonda',hab:'spec',cost:1,n:1,rar:2,nt:1,txt:'Dobierz kartę. Ryby rywala tracą ukrycie do końca tury.'},
- {id:'sadzyk',type:'spell',pack:'sklep',name:'Sadzyk',hab:'spec',cost:1,n:1,rar:2,nt:1,txt:'Odbierz z siatki rywala swoją ostatnią rybę i weź ją na rękę.'},
+ {id:'sadzyk',type:'spell',pack:'sklep',name:'Sadzyk',hab:'spec',cost:2,n:1,rar:2,nt:1,txt:'Odbierz z siatki rywala swoją ostatnią rybę i weź ją na rękę.'},
  {id:'tarlo',type:'spell',pack:'sklep',name:'Tarło',hab:'spec',cost:3,n:1,rar:2,txt:'Wystaw kopię swojej ryby kosztującej 3 lub mniej.'},
  {id:'harpun',type:'spell',pack:'sklep',name:'Harpun',hab:'spec',cost:4,n:1,rar:2,txt:'Zadaj 5 obrażeń rybie rywala, nawet ukrytej.'},
- {id:'trolling',type:'spell',pack:'sklep',name:'Trolling',hab:'spec',cost:6,n:1,rar:3,txt:'Przejmij rybę rywala z atakiem 3 lub mniej.'},
+ {id:'trolling',type:'spell',pack:'sklep',name:'Trolling',hab:'spec',cost:5,n:1,rar:3,txt:'Przejmij rybę rywala z atakiem 3 lub mniej.'},
  {id:'metna',type:'spell',trap:1,pack:'sklep',name:'Mętna woda',hab:'spec',cost:2,n:2,rar:1,txt:'Zasadzka: gdy twoja ryba miałaby zginąć, przeżywa z 1 życiem.'},
  {id:'kotwica',type:'spell',trap:1,pack:'sklep',name:'Kotwica',hab:'spec',cost:1,n:2,rar:1,txt:'Zasadzka: gdy rywal zagra otoczenie, idzie ono na dno i nie działa.'},
  {id:'ukryty_haczyk',type:'spell',trap:1,pack:'sklep',name:'Ukryty haczyk',hab:'spec',cost:2,n:2,rar:1,txt:'Zasadzka: gdy rywal wystawi rybę, dostaje ona 3 obrażeń.'},
  {id:'zastawka',type:'spell',trap:1,pack:'sklep',name:'Zastawka',hab:'spec',cost:2,n:2,rar:1,txt:'Zasadzka: gdy ryba rywala zaatakuje, atak przepada, a ryba wpada w sieć.'},
  {id:'wiecierz',type:'spell',trap:1,pack:'sklep',name:'Więcierz',hab:'spec',cost:3,n:1,rar:2,txt:'Zasadzka: gdy ryba rywala zaatakuje ciebie, zostaje złowiona.'},
  {id:'straz',type:'spell',trap:1,pack:'sklep',name:'Straż rybacka',hab:'spec',cost:1,n:1,rar:2,txt:'Zasadzka: gdy rywal zagra sztuczkę, ta nie działa.'},
- {id:'halas',type:'spell',pack:'sklep',name:'Hałas na wodzie',hab:'spec',cost:3,n:2,rar:1,nt:1,txt:'Łódka rywala dostaje 3 obrażeń.'},
- {id:'cisza',type:'spell',trap:1,pack:'sklep',name:'Cisza',hab:'spec',cost:1,n:2,rar:1,txt:'Zasadzka: gdy twoja łódka miałaby dostać obrażenia, dostaje o 2 mniej.'},
+ {id:'halas',type:'spell',pack:'sklep',name:'Hałas na wodzie',hab:'spec',cost:2,n:2,rar:1,nt:1,txt:'Łódka rywala dostaje 3 obrażeń.'},
+ {id:'cisza',type:'spell',trap:1,pack:'sklep',name:'Cisza',hab:'spec',cost:1,n:2,rar:1,txt:'Zasadzka: gdy twoja łódka miałaby dostać obrażenia, dostaje o 3 mniej.'},
  {id:'kopanie',type:'spell',pack:'sklep',name:'Kopanie robaków',hab:'spec',cost:2,n:2,rar:1,nt:1,txt:'Na stałe +1 maks. przynęty (do 10). Dobierz kartę.'},
  {id:'sloik',type:'spell',pack:'sklep',name:'Słoik robaków',hab:'spec',cost:1,n:2,rar:1,nt:1,txt:'W następnej turze masz +2 przynęty.'},
- {id:'nocne',type:'spell',pack:'sklep',name:'Nocne łowy',hab:'spec',cost:2,n:1,rar:2,nt:1,txt:'Dobierz kartę. Jeśli to ryba, następna ryba w tej turze kosztuje 2 mniej.'},
+ {id:'nocne',type:'spell',pack:'sklep',name:'Nocne łowy',hab:'spec',cost:1,n:1,rar:2,nt:1,txt:'Dobierz kartę. Jeśli to ryba, następna ryba w tej turze kosztuje 2 mniej.'},
  {id:'kielb',w:1,type:'fish',pack:'sklep',name:'Kiełb',hab:'rzeka',cost:1,atk:1,hp:1,n:2,rar:1,txt:'Wejście: odzyskujesz 1 przynętę.'},
  {id:'w_slonecznie',type:'weather',token:1,pack:'pogoda',name:'Słonecznie',hab:'spec',cost:0,n:0,rar:1,txt:'Spokojny dzień. Brak dodatkowych efektów.'},
  {id:'w_upal',type:'weather',token:1,pack:'pogoda',name:'Upał',hab:'spec',cost:0,n:0,rar:1,txt:'Ryby z rafy i z jeziora mają +1 ataku i +1 życia.'},
@@ -1222,9 +1227,9 @@ const CARDS=[
   s:{rx:4,ry:6,m:'#f0a020',b:'#ffd070',f:'#c07010',o:'#3a2000',cx:12}},
  {id:'papugoryba',w:4,kwd:'',short:'',type:'fish',pack:'rafa',name:'Papugoryba',hab:'rafa',cost:3,atk:3,hp:4,n:2,rar:1,txt:'Zwykła ryba bez zdolności.',
   s:{rx:8,ry:5,m:'#2ec4b0',b:'#9af0e0',f:'#e060a0',o:'#0a3030',fin:2}},
- {id:'murena',w:4,kwd:'CHWYT',short:'',type:'fish',pack:'rafa',name:'Murena',hab:'rafa',cost:3,atk:3,hp:3,n:2,rar:1,txt:'Chwyt: ryba, którą zaatakuje i nie zabije, nie zaatakuje w następnej turze.',
+ {id:'murena',w:4,kwd:'CHWYT',short:'',type:'fish',pack:'rafa',name:'Murena',hab:'rafa',cost:3,atk:3,hp:4,n:2,rar:1,txt:'Chwyt: ryba, którą zaatakuje i nie zabije, nie zaatakuje w następnej turze.',
   s:{rx:11,ry:2,m:'#a0a020',b:'#d0d060',f:'#707010',st:'#404008',o:'#202000',spots:1,tl:2}},
- {id:'skrzydlica',w:3,kwd:'KOLCE',short:'',type:'fish',pack:'azja',name:'Skrzydlica',hab:'rafa',cost:4,atk:3,hp:4,n:1,rar:2,txt:'Wejście: każda ryba rywala dostaje 1 obrażeń.',
+ {id:'skrzydlica',w:3,kwd:'KOLCE',short:'',type:'fish',pack:'azja',name:'Skrzydlica',hab:'rafa',cost:5,atk:3,hp:4,n:1,rar:2,txt:'Wejście: każda ryba rywala dostaje 1 obrażeń.',
   s:{rx:7,ry:4,m:'#c83c30',b:'#f8d8c8',f:'#a02820',st:'#ffffff',o:'#300808',stripes:[8,11,14,17],spikes:1}},
  {id:'granik',w:6,kwd:'POŁKNIĘCIE',short:'',type:'fish',pack:'ameryki',name:'Granik olbrzymi',hab:'rafa',cost:6,atk:4,hp:7,n:1,rar:3,txt:'Wejście: połyka rybę rywala z atakiem 2 lub mniej.',
   s:{rx:10,ry:5,m:'#7a5a3a',b:'#b89068',f:'#5a3a22',st:'#4a2a12',o:'#1a0a00',spots:1,fin:2}},
@@ -1248,13 +1253,13 @@ const CARDS=[
   s:{rx:7,ry:3,m:'#a8b0b8',b:'#e8ecf0',f:'#e03028',o:'#202830',fin:2}},
  {id:'ukleja',w:1,kwd:'POŁÓW',short:'',type:'fish',pack:'jezioro',name:'Ukleja',hab:'jezioro',cost:2,atk:2,hp:2,n:2,rar:1,txt:'Gdy łowisz rybę z łowiska, Ukleja ma na stałe +1 ataku.',
   s:{rx:8,ry:2,m:'#b8c4d0',b:'#f0f4f8',f:'#8a98a8',o:'#202a34',tl:2}},
- {id:'karas',w:2,kwd:'MUŁ',short:'',type:'fish',pack:'europa',name:'Karaś',hab:'jezioro',cost:2,atk:2,hp:2,n:2,rar:1,txt:'Wejście: ryby rywala z atakiem 1 lub mniej nie zaatakują w następnej turze.',
+ {id:'karas',w:2,kwd:'MUŁ',short:'',type:'fish',pack:'europa',name:'Karaś',hab:'jezioro',cost:2,atk:2,hp:3,n:2,rar:1,txt:'Wejście: ryby rywala z atakiem 1 lub mniej nie zaatakują w następnej turze.',
   s:{rx:7,ry:5,m:'#c08a30',b:'#e8c070',f:'#906010',o:'#302000',fin:2}},
  {id:'bolen',w:4,kwd:'',short:'',type:'fish',pack:'jezioro',name:'Boleń',hab:'jezioro',cost:4,atk:5,hp:4,n:2,rar:1,txt:'Zwykła ryba bez zdolności.',
   s:{rx:10,ry:3,m:'#8a98a8',b:'#e0e8f0',f:'#5a6878',o:'#141c24',fin:2,teeth:1}},
  {id:'mietus',w:6,type:'fish',pack:'lowisko',spot:1,name:'Miętus',hab:'jezioro',cost:4,atk:3,hp:5,n:1,rar:3,txt:'Nocny łowca: przy Pełni, Mgle i Burzy ma +2 ataku.',
   s:{rx:10,ry:3,m:'#6a5a30',b:'#d8cc98',f:'#4a3e22',o:'#1a140a',spots:1,whisk:1}},
- {id:'zloty_karp',w:6,type:'fish',pack:'lowisko',spot:1,name:'Złoty karp',hab:'jezioro',cost:4,atk:3,hp:5,n:1,rar:3,guard:1,txt:'Strażnik. Na koniec twojej tury +1 kg do twojej siatki.',
+ {id:'zloty_karp',w:6,type:'fish',pack:'lowisko',spot:1,name:'Złoty karp',hab:'jezioro',cost:4,atk:3,hp:5,n:1,rar:3,txt:'Na koniec twojej tury +1 kg do twojej siatki.',
   s:{rx:8,ry:4,m:'#f0b020',b:'#fff0a0',f:'#e08a10',st:'#ffd860',o:'#3a2400',spots:1,fin:2,whisk:1}},
  {id:'zl_luska',w:1,type:'fish',token:1,pack:'lowisko',art:'zloty_karp',name:'Złota łuska',hab:'jezioro',cost:0,atk:0,hp:1,n:0,rar:1,txt:'1 kg szczęścia od Złotego karpia.'},
  {id:'blystka_t',w:0,type:'fish',token:1,pack:'sklep',art:'blystka',name:'Błystka',hab:'spec',cost:0,atk:0,hp:4,n:0,rar:1,guard:1,txt:'Strażnik: rywal musi najpierw atakować ją.'},
@@ -1390,8 +1395,8 @@ function enterFx(p,id,nf){
     const T=enemyPick(o,x=>fAtk(x,o)>0&&!x.frozen&&!CARD[x.id].spellImm,x=>fAtk(x,o)*2+CARD[x.id].cost);
     if(T){T.frozen=true;fx('f'+T.uid,'hipnoza!','i');say(`Latarnik hipnotyzuje: ${nm(T)} nie zaatakuje w następnej turze.`)}
   }
-  if(id==='sielawa'){G.p[p].cdisc=2;fx('h'+p,'połów −2','h')}
-  if(id==='sum_olbrzym'&&pondToNet(p))say(`Sum olbrzym połyka rybę z łowiska!`);
+  if(id==='sielawa'){G.p[p].cdisc=1;fx('h'+p,'połów −1','h')}
+  if(id==='sum_olbrzym'&&pondToNet(p))say(`Sum olimpijczyk połyka rybę z łowiska!`);
   if(id==='kielb'){G.p[p].mana+=1;fx('h'+p,'+1 🪱','h')}
   if(id==='strzelczyk'){
     const T=enemyPick(o,()=>true,x=>(fHp(x,o)<=2&&!x.ink?20:0)+CARD[x.id].cost+fAtk(x,o));
@@ -1416,14 +1421,14 @@ function enterFx(p,id,nf){
 }
 function arowanaPeek(p){
   const pl=G.p[p],ids=pl.deck.slice(-2).reverse();if(!ids.length)return;
-  if((p===0&&G.human)||G.online){G.peek={p,ids,take:ids.map(()=>true)};return}
+  if((p===0&&G.human)||G.online){G.peek={p,ids,take:ids.map((_,k)=>k===0)};return}
   const room=HANDMAX-pl.hand.length,low=pl.deck.length<=8;
-  peekResolve(p,ids.map((id,k)=>{const c=CARD[id];return !low&&k<room&&pl.hand.length<6&&(c.cost<=pl.max+1||c.type==='spell')}));
+  const sc=ids.map(id=>{const c=CARD[id];return (c.cost<=pl.max+1||c.type==='spell'?10:0)+c.cost}),best=sc.length>1&&sc[1]>sc[0]?1:0;peekResolve(p,ids.map((id,k)=>k===best&&room>0&&!low));
 }
 function peekResolve(p,take){
   const pl=G.p[p],n=Math.min(take.length,pl.deck.length),ids=[];for(let k=0;k<n;k++)ids.push(pl.deck.pop());
   let t=0,b=0;
-  ids.forEach((id,k)=>{if(take[k]&&pl.hand.length<HANDMAX){pl.hand.push(id);t++;if(p===0)G.drawn=(G.drawn||0)+1}else{pl.deck.unshift(id);b++}});
+  ids.forEach((id,k)=>{if(take[k]&&t<1&&pl.hand.length<HANDMAX){pl.hand.push(id);t++;if(p===0)G.drawn=(G.drawn||0)+1}else{pl.deck.unshift(id);b++}});
   G.peek=null;
   say(`${p===0?'Arowana: bierzesz':'Arowana rywala: bierze'} ${t}, na spód ${b===1?'idzie':'idą'} ${b}.`);
 }
@@ -1486,7 +1491,7 @@ const costOf=(p,c)=>c.type==='fish'?Math.max(0,c.cost-(G.p[p].disc||0)):c.cost+(
 const envN=(p,h)=>G.p[p].env.filter(e=>CARD[e].hab===h).length;
 const envF=(p,c)=>HABS(c).reduce((a,h)=>a+envN(p,h),0);
 const envAt=h=>h==='rafa'||h==='jezioro'?1:0;
-const envLbl=(h,n=1)=>{const a=n*envAt(h),v=n*envHp(h);return a&&v?`+${a}/+${v}`:a?`+${a} ⚔`:`+${v} ❤`};
+const envLbl=(h,n=1)=>{if(h==='rzeka')return '⚡ Skok';const a=n*envAt(h),v=n*envHp(h);return a&&v?`+${a}/+${v}`:a?`+${a} ⚔`:`+${v} ❤`};
 const envA=(p,c)=>HABS(c).reduce((a,h)=>a+(h==='rafa'||h==='jezioro'?envN(p,h):0),0);
 const alive=p=>G.p[p].board.filter(x=>!x.dead);
 function fAtk(f,p){const c=CARD[f.id],w=WX();let a=(f.id==='mietus'&&(w==='w_pelnia'||w==='w_mgla'||w==='w_burza')?2:0)+c.atk+envA(p,c)+f.am+(f.ta||0)+(w==='w_upal'&&(inHab(c,'rafa')||inHab(c,'jezioro'))?1:0)+(w==='w_roztopy'&&inHab(c,'rzeka')?1:0);
@@ -1499,7 +1504,7 @@ const fHp=(f,p)=>fMax(f,p)-f.dmg;
 const hidden=(f,p)=>!f.exposed&&!!((f.id==='topor'&&alive(p).some(x=>x!==f))||f.dark||(f.sick&&inHab(CARD[f.id],'glebiny')&&envN(p,'glebiny')>0));
 const isGuard=f=>!!(CARD[f.id].guard||f.grd); const fullRush=(f,p)=>!!CARD[f.id].rush||(WX()==='w_pelnia'&&inHab(CARD[f.id],'glebiny'));
 const fishRush=(f,p)=>{const c=CARD[f.id];return !!c.rushF||(inHab(c,'rzeka')&&envN(p,'rzeka')>0)};
-const envHp=h=>h==='glebiny'?2:h==='rafa'?1:h==='jezioro'?0:1;
+const envHp=h=>h==='glebiny'?2:h==='rafa'?1:0;
 function canAtk(f,p){
   if(G.turn!==p||f.attacked||f.frozen||f.dead||fAtk(f,p)<=0||CARD[f.id].noAtk)return false;
   if(f.sick&&!fullRush(f,p)&&!fishRush(f,p))return false;
@@ -1569,7 +1574,7 @@ function predHtml(T,o){
 }
 function fx(key,txt,cls){G.fx.push({key,txt,cls})}
 function say(h,c){const turn=/^<b>(Twoja tura|Tura rywala)\.<\/b>$/.test(h);
-  G.logs.push({h,t:G.turn,c:c!==undefined?c:(G.ctx||null),k:turn?'turn':''});if(G.logs.length>80)G.logs.shift()}
+  G.logs.push({h,t:G.turn,c:c!==undefined?c:(G.ctx||null),k:turn?'turn':'',n:turn?Math.max(1,Math.ceil(G.n/2)):undefined});if(G.logs.length>80)G.logs.shift()}
 const LOGNAMES=(()=>{const m={};CARDS.forEach(c=>{if(!c.token&&c.name)m[c.name]=m[c.name]||c.id});return m})();
 function logHtml(l){if(typeof l==='string')l={h:l,t:-1};
   return l.h.replace(/<b>([^<]+)<\/b>/g,(m,n)=>LOGNAMES[n]?`<b class="lc" data-card="${LOGNAMES[n]}">${n}</b>`:m)}
@@ -1581,7 +1586,7 @@ function dmgFish(f,p,d){
   f.dmg+=d;fx('f'+f.uid,'−'+d,'d');return d;
 }
 function kill(f,txt){if(f.dead)return;f.dead=true;fx('f'+f.uid,txt,'i')}
-function dmgHero(p,d,noTrap){if(d<=0)return;const pl=G.p[p];if(!noTrap&&trapFire(p,'spook')){d-=2;fx('h'+p,'cisza!','i');if(d<=0)return}pl.boat=Math.max(0,pl.boat-d);fx('h'+p,'−'+d,'d')}
+function dmgHero(p,d,noTrap){if(d<=0)return;const pl=G.p[p];if(!noTrap&&trapFire(p,'spook')){d-=3;fx('h'+p,'cisza!','i');if(d<=0)return}pl.boat=Math.max(0,pl.boat-d);fx('h'+p,'−'+d,'d')}
 function healHero(p,d){const pl=G.p[p],v=Math.min(d,MAXHP-pl.boat);if(v>0){pl.boat+=v;fx('h'+p,'+'+v,'h')}}
 function healFish(f,v){v=Math.min(v,f.dmg);if(v>0){f.dmg-=v;fx('f'+f.uid,'+'+v,'h')}}
 function draw(p,n){
@@ -1631,8 +1636,8 @@ function endTurn(p){
   });
   pl.board.forEach(f=>{f.frozen=false;f.ta=0;if(f.net){f.net=false;f.frozen=true}});
   G.p[1-p].board.forEach(f=>{f.exposed=false});
-  // table rule: wounds wear off at the end of every turn
-  for(const q of [0,1])G.p[q].board.forEach(f=>{f.dmg=0;f.ink=!!CARD[f.id].ink});
+  // obrażenia ryb zostają (zasada 2026-12); atrament odnawia się co turę
+  for(const q of [0,1])G.p[q].board.forEach(f=>{f.ink=!!CARD[f.id].ink});
   pl.disc=0;pl.cdisc=0;
   startTurn(1-p);
 }
@@ -1668,11 +1673,11 @@ function playCard_(p,hi,t){
     pl.board.forEach(f=>{if(inHab(CARD[f.id],c.hab))fx('f'+f.uid,envLbl(c.hab),'h')});
   }else if(c.nt){
     if(id==='siec_ryb'){
-      const hit=alive(o).filter(x=>fAtk(x,o)<=2&&!CARD[x.id].spellImm);
+      const hit=alive(o).filter(x=>fAtk(x,o)<=3&&!CARD[x.id].spellImm);
       hit.forEach(x=>{x.frozen=true;fx('f'+x.uid,'sieć!','i')});
       say(`${W} <b>Sieć rybacką</b>: ${hit.length?'złapane ryby: '+hit.length+'.':'nic nie złapała.'}`);
     }
-    if(id==='monsun'){pl.monsun=true;pl.board.forEach(f=>fx('f'+f.uid,'ulewa','i'));say(`${W} <b>Monsun</b>: do następnej tury ryby dostają o 1 mniej obrażeń.`)}
+    if(id==='monsun'){pl.monsun=true;pl.board.forEach(f=>fx('f'+f.uid,'ulewa','i'));draw(p,1);say(`${W} <b>Monsun</b>: do następnej tury ryby dostają o 1 mniej obrażeń. Dobiera kartę.`)}
     if(id==='ciemnosc'){pl.board.forEach(f=>{f.dark=true;fx('f'+f.uid,'ukryta','i')});say(`${W} <b>Ciemność</b>: ryby znikają w mroku.`)}
     if(id==='zaneta'){pl.disc=1;say(`${W} <b>Zanętę</b>: następna ryba kosztuje 1 mniej.`)}
     if(id==='kopanie'){pl.ramp++;pl.max=Math.min(10,pl.max+1);draw(p,1);fx('h'+p,'+1 maks.','h');say(`${W} <b>Kopanie robaków</b>: na stałe +1 przynęty.`)}
@@ -1744,11 +1749,11 @@ function attack_(p,uid,key){
 function newGame(){
   UID=1;
   const online=MODE.kind==='online',oppDeck=online?NET.guestDeck.slice():MODE.kind==='cup'?cupDeck(MODE.i).slice():autoDeck(allPool(),[]);
-  G={human:true,online,oppName:online?NET.guestName:MODE.kind==='cup'?CUP[MODE.i].name:'Rywal',turn:-1,n:0,p:[mkPlayer(shuffle(playDeck())),mkPlayer(shuffle(oppDeck))],logs:[],fx:[],lunge:null,over:false,entered:new Set()};
+  G={human:true,online,ai:MODE.kind==='cpu'?aiSel():2,oppName:online?NET.guestName:MODE.kind==='cup'?CUP[MODE.i].name:MODE.kind==='cpu'?AILV[aiSel()].name:'Rywal',turn:-1,n:0,p:[mkPlayer(shuffle(playDeck())),mkPlayer(shuffle(oppDeck))],logs:[],fx:[],lunge:null,over:false,entered:new Set()};
   const first=Math.random()<.5?0:1;
-  draw(first,3);draw(1-first,4);G.p[1-first].hand.push('kopanie');
+  draw(first,3);draw(1-first,4);G.p[1-first].hand.push('sloik');
   G.sprung=[];G.first=first;initPond();
-  G.logs=[first===0?'Zaczynasz! W pierwszej turze nie dobierasz karty. Rywal ma 1 kartę więcej, Kopanie robaków i w swojej pierwszej turze +1 przynętę.':'Zaczyna rywal (w pierwszej turze nie dobiera). Masz 1 kartę więcej, Kopanie robaków, a w pierwszej turze +1 przynętę.'];
+  G.logs=[first===0?'Zaczynasz! W pierwszej turze nie dobierasz karty. Rywal ma 1 kartę więcej, Słoik robaków i w swojej pierwszej turze +1 przynętę.':'Zaczyna rywal (w pierwszej turze nie dobiera). Masz 1 kartę więcej, Słoik robaków, a w pierwszej turze +1 przynętę.'];
   G.cpuSkill=MODE.kind==='cup'?CUPSKILL[MODE.i]:1;if(MODE.kind==='cup'&&CUPCARD[MODE.i])draw(1,CUPCARD[MODE.i]);
   if(!online){const cm=cpuMull(1);if(cm)say(`Rywal wymienia kart: ${cm}.`)}
   return first;
@@ -1779,7 +1784,7 @@ function cpuSpellTarget(p,id,keys){
   });
   return best;
 }
-function cpuChoosePlay(p=1){
+function cpuChoosePlay(p=1,P=AIP_FULL,col=null){
   if(p===1&&G.cpuSkill<1&&Math.random()>G.cpuSkill)return null;
   const o=1-p,pl=G.p[p];let best=null;
   const foes=alive(o);
@@ -1788,8 +1793,9 @@ function cpuChoosePlay(p=1){
     let s=-1,t=null;
     if(c.type==='fish'){
       if(pl.board.length>=BOARD)return;
-      s=c.cost*2+1+(envF(p,c)?1.5:0);
-      if(id==='sielawa'&&G.pond&&!pl.caught&&G.pond.row.some(w=>catchCost(p,CARD[w])-2<=pl.mana-1))s+=2;
+      s=c.cost*2+1+(envF(p,c)&&!P.simple?1.5:0);
+      if(P.syn){
+      if(id==='sielawa'&&G.pond&&!pl.caught&&G.pond.row.some(w=>catchCost(p,CARD[w])-1<=pl.mana-1))s+=2;
       if(c.guard&&foes.length>pl.board.length)s+=2;
       if((id==='blazenek'||id==='latimeria')&&pl.hp<=12)s+=2;
       if(id==='kielb')s+=1.5;
@@ -1808,6 +1814,7 @@ function cpuChoosePlay(p=1){
       if(id==='osmiornica')s+=foes.some(x=>!hidden(x,o)&&CARD[x.id].cost<=2)?2:-1;
       if(id==='pielegnica')s+=pl.board.length*.8;
       if(id==='konik'&&foes.some(x=>fAtk(x,o)>=3))s+=1.5;
+      }
     }else if(c.type==='env'){
       const v=habScore(p,c.hab);
       if(pl.env.length<2)s=v>0?v*1.6+1:-1;
@@ -1820,8 +1827,8 @@ function cpuChoosePlay(p=1){
       const fa=foes.reduce((a,x)=>a+fAtk(x,o),0);
       s={cisza:fa>=3?2.6:1.2,wiecierz:fa>=3?3.2:1.4,zastawka:foes.length?2.6:1.2,ukryty_haczyk:G.p[o].hand.length>=2?2.5:1,straz:2.3,kotwica:G.p[o].env.length<2?2.1:1.1,metna:pl.board.length>=2?2.4:1}[id]||1;
     }else if(c.nt){
-      if(id==='siec_ryb')s=foes.filter(x=>fAtk(x,o)<=2&&!CARD[x.id].spellImm).reduce((a,x)=>a+fAtk(x,o),0)*1.5-1;
-      if(id==='monsun')s=foes.length&&pl.board.length>=2?pl.board.length*.9+(foes.length>=2?1:0):-1;
+      if(id==='siec_ryb')s=foes.filter(x=>fAtk(x,o)<=3&&!CARD[x.id].spellImm).reduce((a,x)=>a+fAtk(x,o),0)*1.5-1;
+      if(id==='monsun')s=1.2+(foes.length&&pl.board.length>=2?pl.board.length*.9+(foes.length>=2?1:0):0);
       if(id==='ciemnosc')s=foes.length&&pl.board.length>=2?pl.board.length*1.3:-1;
       if(!spellReady(p,c))return;
       if(id==='kopanie')s=pl.max<=5&&pl.hand.some(h=>CARD[h].cost>=5)?3.4:pl.max<=4?2.2:-1;
@@ -1842,56 +1849,174 @@ function cpuChoosePlay(p=1){
         s=r.s;t=r.t;
       }
     }
+    if(P.simple&&c.type!=='fish')s*=.6;
+    if(P.noise&&s>0)s*=1+(Math.random()-.5)*P.noise;
+    if(col&&s>0)col.push({k:'play',i,t,s});
     if(s>0&&(!best||s>best.s))best={s,i,t};
   });
-  if(G.weather&&!pl.wx&&pl.mana>=WXCOST){const d=wxVal(p,G.weather.next)-wxVal(p,G.weather.cur);if(d>1){const sw=d*1.3;if(!best||sw>best.s)best={s:sw,weather:true}}}
+  if(P.wx&&G.weather&&!pl.wx&&pl.mana>=WXCOST){const d=wxVal(p,G.weather.next)-wxVal(p,G.weather.cur);if(d>1){const sw=d*1.3;if(col)col.push({k:'wx',s:sw});if(!best||sw>best.s)best={s:sw,weather:true}}}
   if(G.pond&&!pl.caught)G.pond.row.forEach((id,i)=>{
     const c=CARD[id];if(catchCost(p,c)>pl.mana)return;
     const need=TROPHY-tkg(p),oneed=TROPHY-tkg(o);
     let sn=c.w>=need?100:c.w*1.1+(need<=12?c.w*.9:0)-1;
-    if(c.w>=oneed)sn=Math.max(sn,40);
+    if(c.w>=oneed&&!P.simple)sn=Math.max(sn,40);
+    if(P.simple&&sn<100)sn=pl.hand.some(h=>costOf(p,CARD[h])<=pl.mana&&CARD[h].type==='fish'&&pl.board.length<BOARD)?-1:sn*.7;
+    if(P.noise&&sn>0&&sn<40)sn*=1+(Math.random()-.5)*P.noise;
+    if(col&&sn>0)col.push({k:'catch',i,dest:'net',s:sn});
     if(sn>0&&(!best||sn>best.s))best={s:sn,catch:i,dest:'net'};
-    if(pl.board.length<BOARD){const sb=(c.cost*2+1)*.8+(envF(p,c)?1.2:0);if(sb>0&&(!best||sb>best.s))best={s:sb,catch:i,dest:'board'}}
+    if(P.cb&&pl.board.length<BOARD){const sb=(c.cost*2+1)*.8+(envF(p,c)?1.2:0);if(col&&sb>0)col.push({k:'catch',i,dest:'board',s:sb});if(sb>0&&(!best||sb>best.s))best={s:sb,catch:i,dest:'board'}}
   });
   return best;
 }
-function cpuChooseAttack(p=1){
+function cpuChooseAttack(p=1,P=AIP_FULL,col=null){
   if(p===1&&G.cpuSkill<1&&Math.random()>G.cpuSkill)return null;
   const o=1-p,atks=G.p[p].board.filter(f=>canAtk(f,p));
   if(!atks.length)return null;
   const HK='h'+o,face=atks.filter(f=>attackTargets(p,f).includes(HK));
-  if(face.length&&face.reduce((s,f)=>s+fAtk(f,p),0)>=G.p[o].hp)return{uid:face[0].uid,t:HK};
+  if(P.lethal&&face.length&&face.reduce((s,f)=>s+fAtk(f,p),0)>=G.p[o].hp){if(col)col.push({k:'atk',uid:face[0].uid,t:HK,s:999});return{uid:face[0].uid,t:HK}}
   let best=null;
   atks.forEach(A=>attackTargets(p,A).forEach(k=>{
     let s;
-    if(k===HK)s=fAtk(A,p)*1.1+(G.p[o].hp<=10?2:0);
+    if(k===HK)s=P.simple?fAtk(A,p)+1.5:fAtk(A,p)*1.1+(G.p[o].hp<=10?2:0);
+    else if(P.simple){const T=find(+k.slice(1)).f,r=outcome(A,p,T,o),tv=CARD[T.id].cost+fAtk(T,o),av=CARD[A.id].cost+fAtk(A,p);
+      s=r.kill&&!r.die?3+tv*.6:r.kill&&r.die?(tv>av+1?1:-1):-2}
     else{
       const T=find(+k.slice(1)).f,r=outcome(A,p,T,o);
       const tv=CARD[T.id].cost+fAtk(T,o),av=CARD[A.id].cost+fAtk(A,p);
-      s=r.kill&&!r.die?6+tv:r.kill&&r.die?tv-av+1.5:!r.kill&&!r.die?(r.dT>0?.5:-1):-5;
+      const chip=Math.min(1,r.dT/Math.max(1,fHp(T,o)))*tv*.55,hurt=Math.min(1,r.dA/Math.max(1,fHp(A,p)))*av*.45;
+      s=r.kill&&!r.die?6+tv-(P.chip?hurt*.5:0):r.kill&&r.die?tv-av+1.5:!r.kill&&!r.die?(r.dT>0?(P.chip?.3+chip-hurt:.5):-1):-5;
       if(r.kill){s+=(CARD[T.id].w||0)*.5;if(tkg(p)+(CARD[T.id].w||0)>=TROPHY&&!r.die)s=500}
       if(r.die){s-=(CARD[A.id].w||0)*.35;if(tkg(o)+(CARD[A.id].w||0)>=TROPHY)s-=200}
     }
+    if(P.noise&&s>0&&s<400)s*=1+(Math.random()-.5)*P.noise*.6;
+    if(col&&s>0)col.push({k:'atk',uid:A.uid,t:k,s});
     if(!best||s>best.s)best={s,uid:A.uid,t:k};
   }));
   return best&&best.s>0?best:null;
 }
+/* ---------- poziomy komputera (AI) ----------
+   Płotka i Wzdręga: zasady (heurystyka) o różnej sile. Okoń, Szczupak, Karp i Sum olimpijczyk: Monte Carlo
+   (mc = liczba symulacji na ruch, k = ile najlepszych ruchów w ogóle rozważa). Puchar gra starym CPU (heurystyka).
+   Żaden poziom nie widzi twojej ręki, talii ani zasadzek: przed każdą symulacją zgaduje je od nowa
+   (z kart, które już widział, i z puli wszystkich kart). Symulacje działają na kopii stanu gry. */
+const AIP_FULL={syn:1,wx:1,cb:1,lethal:1,chip:1,noise:0,simple:0};
+const AILV=[
+ {id:"plotka",name:"Płotka",diff:"Początkujący",P:{syn:0,wx:0,cb:0,lethal:0,chip:0,noise:0.5,simple:1}},
+ {id:"wzdrega",name:"Wzdręga",diff:"Łatwy",P:{syn:0,wx:0,cb:1,lethal:1,chip:0,noise:0.3,simple:0}},
+ {id:"okon",name:"Okoń",diff:"Średni",mc:24,k:4},
+ {id:"szczupak",name:"Szczupak",diff:"Trudny",mc:60,k:6},
+ {id:"karp",name:"Karp",diff:"Ekstremalny",mc:250,k:10},
+ {id:"sum_olbrzym",name:"Sum olimpijczyk",diff:"Niemożliwy",mc:900,k:99},
+];
+let AISIM=0;
+function aiHeur(p,P,ts){
+  if(ts.ph===0){if(ts.n<10){const c=cpuChoosePlay(p,P);if(c){ts.n++;return c.catch!=null?{k:'catch',i:c.catch,dest:c.dest}:c.weather?{k:'wx'}:{k:'play',i:c.i,t:c.t}}}ts.ph=1;ts.n=0}
+  if(ts.n<12){const a=cpuChooseAttack(p,P);if(a){ts.n++;return{k:'atk',uid:a.uid,t:a.t}}}
+  return{k:'end'};
+}
+function aiStep(fn){G.fx=[];G.entered=new Set();G.sprung=[];fn();if(markDead())sweep();return winner()}
+function aiApply(p,a){
+  if(a.k==='play')return aiStep(()=>playCard(p,a.i,a.t));
+  if(a.k==='catch')return aiStep(()=>catchFish(p,a.i,a.dest));
+  if(a.k==='wx')return aiStep(()=>changeWeather(p));
+  if(a.k==='atk')return aiStep(()=>attack(p,a.uid,a.t));
+  return aiStep(()=>endTurn(p));
+}
+function aiLegal(p){
+  const pl=G.p[p],out=[],seen=new Set();
+  pl.hand.forEach((id,i)=>{const c=CARD[id];if(costOf(p,c)>pl.mana)return;
+    const add=t=>{const key=id+'|'+t;if(seen.has(key))return;seen.add(key);out.push({k:'play',i,t:t==null?undefined:t})};
+    if(c.type==='fish'){if(pl.board.length<BOARD)add(null);return}
+    if(c.type==='env'){if(pl.env.length<2)add(null);else{if(CARD[pl.env[0]].hab!==c.hab)add('e'+p+'0');if(CARD[pl.env[1]].hab!==c.hab)add('e'+p+'1')}return}
+    if(c.trap){if(trapReady(p,c))add(null);return}
+    if(c.nt){if(spellReady(p,c))add(null);return}
+    spellTargets(p,id).forEach(t=>add(t));
+  });
+  if(G.pond&&!pl.caught)G.pond.row.forEach((id,i)=>{if(catchCost(p,CARD[id])>pl.mana)return;out.push({k:'catch',i,dest:'net'});if(pl.board.length<BOARD)out.push({k:'catch',i,dest:'board'})});
+  if(G.weather&&!pl.wx&&pl.mana>=WXCOST)out.push({k:'wx'});
+  pl.board.forEach(f=>{if(canAtk(f,p))attackTargets(p,f).forEach(t=>out.push({k:'atk',uid:f.uid,t}))});
+  out.push({k:'end'});
+  return out;
+}
+const aiSame=(a,b)=>a.k===b.k&&(a.k==='play'?a.i===b.i&&(a.t||null)===(b.t||null):a.k==='catch'?a.i===b.i&&a.dest===b.dest:a.k==='atk'?a.uid===b.uid&&a.t===b.t:true);
+function aiClone(){
+  const L=G.logs,S=G.sfx;G.logs=[];G.sfx=[];let c;try{c=structuredClone(G)}finally{G.logs=L;G.sfx=S}
+  c.human=false;c.online=false;c.cpuSkill=1;c.peek=null;c.banner=null;
+  c.p.forEach(pl=>{delete pl.hp;Object.defineProperty(pl,'hp',{get(){return this.boat},set(v){},configurable:true,enumerable:true})});
+  return c;
+}
+// what player p may know about the opponent: only cards seen on the table and in the discard pile
+function aiPrior(p){
+  const o=G.p[1-p],seen=[...o.board.map(f=>f.id),...o.env,...o.grave].filter(id=>CARD[id]&&!CARD[id].token);
+  const habs=new Set();seen.forEach(id=>{const c=CARD[id];if(c.type==='fish'||c.type==='env')HABS(c).forEach(h=>h!=='spec'&&habs.add(h))});
+  const used={};seen.forEach(id=>used[id]=(used[id]||0)+1);
+  const cards=[],w=[],traps=[],tw=[];
+  PLAYABLE.forEach(c=>{if(c.token)return;const left=maxCopies(c)-(used[c.id]||0);if(left<=0)return;
+    let x=left*(c.rar>=3?.5:c.rar===2?.8:1);
+    if(habs.size&&(c.type==='fish'||c.type==='env'))x*=HABS(c).some(h=>habs.has(h))?3:.25;
+    cards.push(c.id);w.push(x);if(c.trap){traps.push(c.id);tw.push(x)}});
+  return{cards,w,tot:w.reduce((a,b)=>a+b,0),traps,tw};
+}
+function aiPick(pr,ids,ws,tot){let r=Math.random()*tot;for(let k=0;k<ids.length;k++){r-=ws[k];if(r<=0)return ids[k]}return ids[ids.length-1]}
+function aiDeterminize(g,p,pr){
+  const o=g.p[1-p];
+  o.hand=o.hand.map(()=>aiPick(pr,pr.cards,pr.w,pr.tot));
+  o.deck=o.deck.map(()=>aiPick(pr,pr.cards,pr.w,pr.tot));
+  if(o.traps.length&&pr.traps.length){const pool=pr.traps.slice(),pw=pr.tw.slice();o.traps=o.traps.map(()=>{const t=pw.reduce((a,b)=>a+b,0);let r=Math.random()*t,k=0;for(;k<pool.length-1;k++){r-=pw[k];if(r<=0)break}const id=pool[k];pool.splice(k,1);pw.splice(k,1);return id||'cisza'})}
+  shuffle(g.p[p].deck);if(g.pond)shuffle(g.pond.deck);if(g.weather)shuffle(g.weather.deck);
+}
+function aiRollout(n0){const ts={ph:0,n:0};let guard=0;
+  while(guard++<2500){const p=G.turn,a=aiHeur(p,AIP_FULL,ts),w=aiApply(p,a);if(w!==null)return w;if(a.k==='end'){ts.ph=0;ts.n=0;if(G.n>n0+60)return null}}
+  return null}
+function aiMcInit(p,lv,ts){
+  const L=aiLegal(p);
+  if(L.length===1)return{done:L[0]};
+  let C=L;
+  if(lv.k<L.length){const col=[];cpuChoosePlay(p,AIP_FULL,col);cpuChooseAttack(p,AIP_FULL,col);
+    const sc=a=>{const m=col.find(x=>aiSame(x,a));return m?m.s:a.k==='end'?0:-9};
+    C=L.map(a=>({a,s:sc(a)})).sort((x,y)=>y.s-x.s).slice(0,lv.k).map(x=>x.a);
+    if(!C.some(a=>a.k==='end'))C.push({k:'end'})}
+  if(C.length===1)return{done:C[0]};
+  return{p,C,W:new Float64Array(C.length),N:new Float64Array(C.length),tot:0,budget:lv.mc,pr:aiPrior(p),m:Math.max(2,Math.floor(lv.mc/C.length/3)),r:0};
+}
+function aiMcRun(st,ms){
+  const t0=performance.now(),real=G,uid0=UID,K=st.C.length;AISIM++;
+  try{
+    while(st.tot<st.budget){
+      let k;if(st.r<st.m*K){k=st.r%K;st.r++}
+      else{let bv=-1;k=0;const lt=Math.log(st.tot);for(let j=0;j<K;j++){const v=st.W[j]/st.N[j]+.7*Math.sqrt(2*lt/st.N[j]);if(v>bv){bv=v;k=j}}}
+      const g=aiClone();G=g;aiDeterminize(g,st.p,st.pr);
+      let w=aiApply(st.p,st.C[k]);if(w===null)w=aiRollout(g.n);
+      G=real;UID=uid0;st.N[k]++;st.tot++;st.W[k]+=w===st.p?1:w===null?.5:0;
+      if(performance.now()-t0>ms)break;
+    }
+  }finally{G=real;UID=uid0;AISIM--}
+  return st.tot>=st.budget;
+}
+function aiMcBest(st){let b=0;for(let k=1;k<st.C.length;k++)if(st.N[k]>st.N[b]||(st.N[k]===st.N[b]&&st.W[k]>st.W[b]))b=k;return st.C[b]}
+function aiDecide(p,lvi,ts){const lv=AILV[lvi];if(!lv.mc)return aiHeur(p,lv.P,ts);
+  const st=aiMcInit(p,lv,ts);if(st.done)return st.done;aiMcRun(st,1e9);return aiMcBest(st)}
+async function aiDecideAsync(p,lvi,ts){const lv=lvi<0?{P:AIP_FULL}:AILV[lvi];if(!lv.mc)return aiHeur(p,lv.P,ts);
+  const st=aiMcInit(p,lv,ts);if(st.done)return st.done;const t0=performance.now();
+  while(!aiMcRun(st,14)){if(performance.now()-t0>(lv.tmax||4000))break;await sleep(0)}
+  return aiMcBest(st)}
+const aiLvl=()=>G&&G.ai!=null?G.ai:2;
+function renderTurnflag(){const el=$('#turnflag');if(!el||!G)return;const k=Math.max(1,Math.ceil(G.n/2));el.textContent=G.over?`KONIEC · TURA ${k}`:G.turn===0?`▼ TWOJA TURA ${k} ▼`:G.think?`▲ TURA ${k}: RYWAL MYŚLI… ▲`:`▲ TURA RYWALA ${k} ▲`}
 async function cpuTurn(){
   if(G&&G.online)return;
-  await sleep(1100);
-  for(let k=0;k<10&&!G.over;k++){
-    const c=cpuChoosePlay();if(!c)break;
-    if(c.catch!=null){await cpuShowCatch(c);await act(()=>catchFish(1,c.catch,c.dest));await sleep(500);continue}
-    if(c.weather){await act(()=>changeWeather(1));await sleep(700);continue}
-    await cpuShow(c);
-    await act(()=>playCard(1,c.i,c.t));
-    await sleep(500);
+  await sleep(1000);
+  const ts={ph:0,n:0},lvi=MODE.kind==='cup'?-1:aiLvl();
+  for(let k=0;k<30&&!G.over;k++){
+    if(lvi>=0&&AILV[lvi].mc){G.think=true;renderTurnflag()}
+    const a=await aiDecideAsync(1,lvi,ts);
+    G.think=false;renderTurnflag();
+    if(!a||a.k==='end'||G.over)break;
+    if(a.k==='catch'){await cpuShowCatch({catch:a.i,dest:a.dest});await act(()=>catchFish(1,a.i,a.dest));await sleep(500);continue}
+    if(a.k==='wx'){await act(()=>changeWeather(1));await sleep(700);continue}
+    if(a.k==='play'){await cpuShow({i:a.i,t:a.t});await act(()=>playCard(1,a.i,a.t));await sleep(500);continue}
+    if(a.k==='atk'){await act(()=>attack(1,a.uid,a.t));await sleep(450);continue}
   }
-  for(let k=0;k<12&&!G.over;k++){
-    const a=cpuChooseAttack();if(!a)break;
-    await act(()=>attack(1,a.uid,a.t));
-    await sleep(450);
-  }
+  G.think=false;
   if(!G.over)await act(()=>endTurn(1));
 }
 
@@ -2020,7 +2145,7 @@ function renderEnv(p){
   const e=G.p[p].env,old=$('#env'+p).dataset.v||'';let h='';
   for(let i=0;i<2;i++){
     if(e[i]){const c=CARD[e[i]],n=envN(p,c.hab);
-      h+=`<div class="env ${c.hab}${tk('e'+p+i)?' tgt':''}" data-key="e${p}${i}" tabindex="0" role="button" style="${old.split(',')[i]===e[i]?'animation:none':''}"><img src="${art(c)}" alt="">${ICON[c.hab]} ${c.name}<small>+${n}/+${n*envHp(c.hab)}</small></div>`}
+      h+=`<div class="env ${c.hab}${tk('e'+p+i)?' tgt':''}" data-key="e${p}${i}" tabindex="0" role="button" style="${old.split(',')[i]===e[i]?'animation:none':''}"><img src="${art(c)}" alt="">${ICON[c.hab]} ${c.name}<small>${envLbl(c.hab,n)}</small></div>`}
     else h+=`<div class="env empty" id="es${p}-${i}">otoczenie</div>`;
   }
   const el=$('#env'+p);el.innerHTML=h;el.dataset.v=e.join(',');
@@ -2144,8 +2269,8 @@ const FLV={
 };
 CARDS.forEach(c=>{if(FLV[c.id]){c.ab=FLV[c.id][0];c.fl=FLV[c.id][1]}});
 /* ---------- keywords (tagi): one name per mechanic ---------- */
-const KWTXT={"blazenek": "Wejście: Naprawa 2 (twoja łódka odzyskuje 2 życia).", "rozdymka": "Zwykła ryba bez zdolności.", "tunczyk": "Zwykła ryba bez zdolności.", "barrakuda": "Pęd: może atakować od razu.", "rekin": "Szał: gdy zabije rybę, może zaatakować jeszcze raz.", "napoleon": "Król rafy: twoje inne ryby z rafy mają +1 ataku.", "manta": "Strażnik. Opiekunka: ataki na inne twoje ryby są słabsze o 1.", "latarnik": "Wejście: najsilniejsza ryba rywala traci następny atak.", "kalmar": "Strażnik: rywal musi najpierw atakować tę rybę.", "karp": "Strażnik: rywal musi najpierw atakować tę rybę.", "brzana": "Strażnik: rywal musi najpierw atakować tę rybę.", "blystka_t": "Strażnik: rywal musi najpierw atakować tę rybę.", "latimeria": "Wejście: Naprawa 3 (twoja łódka odzyskuje 3 życia).", "losos": "Wejście: dobierz kartę.", "koi": "Na koniec twojej tury: Naprawa 2.", "szczupak": "Łowca: +2 obrażeń przeciw rybom z atakiem do 3.", "env_rzeka": "Twoje ryby z rzeki: +1 życia i Skok (od razu atakują ryby).", "sum": "Łup (gdy zabije rybę): Naprawa 2.", "sandacz": "Łup (gdy zabije rybę): najcięższa ryba z łowiska idzie do twojej siatki.", "pstrag": "Zwykła ryba bez zdolności.", "niszczuka": "Zwykła ryba bez zdolności.", "arapaima": "Skok: od razu może atakować ryby (nie gracza). Łuska: odporna na sztuczki i zasadzki rywala.", "lin": "Strażnik. Łuska: odporna na sztuczki i zasadzki rywala.", "wegorz_w": "Gdy zginie: wtasuj go do swojej talii.", "rekin_mlot": "Tropiciel: ignoruje Strażników i widzi ukryte ryby.", "arowana": "Wejście: 2 górne karty talii weź lub daj na spód. Gdy zginie: wraca na rękę.", "dumbo": "Zwykła ryba bez zdolności.", "wampirzyca": "Ile obrażeń zada, o tyle naprawia twoją łódkę (Naprawa).", "zloty_karp": "Strażnik. Na koniec twojej tury +1 kg do twojej siatki.", "boja": "Wybrana ryba bez Strażnika zostaje Strażnikiem.", "blystka": "Wystaw Błystkę 0/4 (Strażnik).", "papugoryba": "Zwykła ryba bez zdolności.", "wezor": "Zwykła ryba bez zdolności.", "rekin_goblin": "Zwykła ryba bez zdolności.", "potokowy": "Zwykła ryba bez zdolności.", "plotka": "Zwykła ryba bez zdolności.", "leszcz": "Zwykła ryba bez zdolności.", "bolen": "Zwykła ryba bez zdolności."};
-const KWTAGS={"blazenek": ["Wejście", "Naprawa"], "barrakuda": ["Pęd"], "rekin": ["Szał"], "napoleon": ["Król rafy"], "manta": ["Strażnik", "Opiekunka"], "latarnik": ["Wejście"], "matwa": ["Atrament"], "kalmar": ["Strażnik"], "karp": ["Strażnik"], "brzana": ["Strażnik"], "blystka_t": ["Strażnik"], "latimeria": ["Wejście", "Naprawa"], "pirania": ["Ławica"], "losos": ["Wejście"], "koi": ["Naprawa"], "szczupak": ["Łowca"], "wegorz": ["Prąd"], "okon": ["Kumpel"], "sum": ["Łup", "Naprawa"], "sandacz": ["Łup"], "jesiotr": ["Pancerz"], "sledz": ["Wejście"], "arapaima": ["Skok", "Łuska"], "lin": ["Strażnik", "Łuska"], "wegorz_w": ["Gdy zginie"], "sum_olbrzym": ["Wejście"], "sielawa": ["Wejście"], "strzelczyk": ["Wejście"], "wielkogeb": ["Wejście"], "kielb": ["Wejście"], "plaszczka": ["Jad"], "fugu": ["Trucizna"], "rekin_mlot": ["Tropiciel"], "bojownik": ["Pojedynek"], "arowana": ["Wejście", "Gdy zginie"], "topor": ["Kamuflaż"], "wampirzyca": ["Naprawa"], "mietus": ["Nocny łowca"], "zloty_karp": ["Strażnik"], "boja": ["Strażnik"], "blystka": ["Strażnik"], "konik": ["Wejście"], "murena": ["Chwyt"], "skrzydlica": ["Wejście"], "granik": ["Wejście"], "skorpena": ["Gdy zginie"], "wielorybi": ["Strażnik", "Wejście"], "pielegnica": ["Wejście"], "osmiornica": ["Wejście"], "zabnica": ["Strażnik", "Wabik"], "kolosalna": ["Wejście"], "palia": ["Zimna toń"], "wzdrega": ["Wejście"], "ukleja": [], "karas": ["Wejście"]};
+const KWTXT={"blazenek": "Wejście: Naprawa 2 (twoja łódka odzyskuje 2 życia).", "rozdymka": "Zwykła ryba bez zdolności.", "tunczyk": "Zwykła ryba bez zdolności.", "barrakuda": "Pęd: może atakować od razu.", "rekin": "Szał: gdy zabije rybę, może zaatakować jeszcze raz.", "napoleon": "Król rafy: twoje inne ryby z rafy mają +1 ataku.", "manta": "Strażnik. Opiekunka: ataki na inne twoje ryby są słabsze o 1.", "latarnik": "Wejście: najsilniejsza ryba rywala traci następny atak.", "kalmar": "Strażnik: rywal musi najpierw atakować tę rybę.", "karp": "Strażnik: rywal musi najpierw atakować tę rybę.", "brzana": "Strażnik: rywal musi najpierw atakować tę rybę.", "blystka_t": "Strażnik: rywal musi najpierw atakować tę rybę.", "latimeria": "Wejście: Naprawa 3 (twoja łódka odzyskuje 3 życia).", "losos": "Wejście: dobierz kartę.", "koi": "Na koniec twojej tury: Naprawa 2.", "szczupak": "Łowca: +2 obrażeń przeciw rybom z atakiem do 3.", "env_rzeka": "Twoje ryby z rzeki mają Skok (od razu atakują ryby).", "sum": "Łup (gdy zabije rybę): Naprawa 2.", "sandacz": "Łup (gdy zabije rybę): najcięższa ryba z łowiska idzie do twojej siatki.", "pstrag": "Zwykła ryba bez zdolności.", "niszczuka": "Zwykła ryba bez zdolności.", "arapaima": "Skok: od razu może atakować ryby (nie gracza). Łuska: odporna na sztuczki i zasadzki rywala.", "lin": "Strażnik. Łuska: odporna na sztuczki i zasadzki rywala.", "wegorz_w": "Gdy zginie: wtasuj go do swojej talii.", "rekin_mlot": "Tropiciel: ignoruje Strażników i widzi ukryte ryby.", "arowana": "Wejście: spójrz na 2 górne karty talii, jedną weź, drugą daj na spód. Gdy zginie: wraca na rękę.", "dumbo": "Zwykła ryba bez zdolności.", "wampirzyca": "Ile obrażeń zada, o tyle naprawia twoją łódkę (Naprawa).", "zloty_karp": "Na koniec twojej tury +1 kg do twojej siatki.", "boja": "Wybrana ryba bez Strażnika zostaje Strażnikiem.", "blystka": "Wystaw Błystkę 0/4 (Strażnik).", "papugoryba": "Zwykła ryba bez zdolności.", "wezor": "Zwykła ryba bez zdolności.", "rekin_goblin": "Zwykła ryba bez zdolności.", "potokowy": "Zwykła ryba bez zdolności.", "plotka": "Zwykła ryba bez zdolności.", "leszcz": "Zwykła ryba bez zdolności.", "bolen": "Zwykła ryba bez zdolności."};
+const KWTAGS={"blazenek": ["Wejście", "Naprawa"], "barrakuda": ["Pęd"], "rekin": ["Szał"], "napoleon": ["Król rafy"], "manta": ["Strażnik", "Opiekunka"], "latarnik": ["Wejście"], "matwa": ["Atrament"], "kalmar": ["Strażnik"], "karp": ["Strażnik"], "brzana": ["Strażnik"], "blystka_t": ["Strażnik"], "latimeria": ["Wejście", "Naprawa"], "pirania": ["Ławica"], "losos": ["Wejście"], "koi": ["Naprawa"], "szczupak": ["Łowca"], "wegorz": ["Prąd"], "okon": ["Kumpel"], "sum": ["Łup", "Naprawa"], "sandacz": ["Łup"], "jesiotr": ["Pancerz"], "sledz": ["Wejście"], "arapaima": ["Skok", "Łuska"], "lin": ["Strażnik", "Łuska"], "wegorz_w": ["Gdy zginie"], "sum_olbrzym": ["Wejście"], "sielawa": ["Wejście"], "strzelczyk": ["Wejście"], "wielkogeb": ["Wejście"], "kielb": ["Wejście"], "plaszczka": ["Jad"], "fugu": ["Trucizna"], "rekin_mlot": ["Tropiciel"], "bojownik": ["Pojedynek"], "arowana": ["Wejście", "Gdy zginie"], "topor": ["Kamuflaż"], "wampirzyca": ["Naprawa"], "mietus": ["Nocny łowca"], "zloty_karp": [], "boja": ["Strażnik"], "blystka": ["Strażnik"], "konik": ["Wejście"], "murena": ["Chwyt"], "skrzydlica": ["Wejście"], "granik": ["Wejście"], "skorpena": ["Gdy zginie"], "wielorybi": ["Strażnik", "Wejście"], "pielegnica": ["Wejście"], "osmiornica": ["Wejście"], "zabnica": ["Strażnik", "Wabik"], "kolosalna": ["Wejście"], "palia": ["Zimna toń"], "wzdrega": ["Wejście"], "ukleja": [], "karas": ["Wejście"]};
 CARDS.forEach(c=>{if(KWTXT[c.id])c.txt=KWTXT[c.id];if(KWTAGS[c.id])c.tags=KWTAGS[c.id];});
 CARDS.forEach(c=>{if(c.txt==='Zwykła ryba bez zdolności.'){c.ab=null;c.tags=null;c.vanilla=1}});
 const KW={'Strażnik':'Rywal musi najpierw atakować tę rybę.','Pęd':'Może atakować od razu (także gracza).','Skok':'Od razu może atakować ryby, ale nie gracza.',
@@ -2178,7 +2303,7 @@ function cardHtml(c,i,st){
     a=fAtk(f,p);h=Math.max(0,fHp(f,p));
     ac=a>c.atk?'up':a<c.atk?'dn':'';hc=h<mx?'dn':mx>c.hp?'up':'';
     HABS(c).forEach(hb=>{const n=envN(p,hb);if(n)s.push(`${ICON[hb]} otoczenie ${HABN[hb]}: ${envLbl(hb,n)}`)});
-    if(f.dmg>0)s.push(`rany: −${f.dmg} (znikają na koniec tury)`);
+    if(f.dmg>0)s.push(`rany: −${f.dmg} (zostają, aż ryba zginie)`);
     if(f.hb)s.push(`+${f.hb} życia (ciężarek)`);
     if(f.grd)s.push('🛡️ strażnik (boja): rywal musi najpierw atakować ją');
     if(hidden(f,p))s.push('🫧 ukryta: nie można jej wskazać');
@@ -2206,7 +2331,7 @@ function miscHtml(kind){
     body=`<div class="wkl">Przynęta 🪱</div><div class="lifegrid w6">${Array.from({length:12},(_,i)=>i>10?'<span>+</span>':`<span>${i}</span>`).join('')}</div>
     <div class="ds" style="font-size:4.6cqw;margin-top:1cqw">Spinacz 1: maks. przynęta. Spinacz 2: ile zostało w tej turze.</div>
     <div class="wkl">Talia</div><div class="ds" style="font-size:4.6cqw">Połóż tu swoją talię. Życie łódki (20) licz kostką albo zapisuj. Gdy talia się skończy, za każdą niedobraną kartę łódka traci 1.</div>`}
-  else{title='Ściąga';body=`<ol class="rot"><li>Maks. przynęta +1 (do 8), przynęta do pełna. Dobierz kartę.</li><li>Obróć swoje ryby do pionu. Odwrócone do góry nogami zostają tak do końca tej tury.</li><li>Zagrywaj karty, raz złów z łowiska, raz zmień pogodę (2 🪱).</li><li>Zaatakowała albo jest nowa: obróć bokiem.</li><li>Ryba zabita podczas swojego ataku nie idzie do siatki rywala.</li><li>Koniec tury: wszystkie rany znikają.</li></ol>`}
+  else{title='Ściąga';body=`<ol class="rot"><li>Maks. przynęta +1 (do 8), przynęta do pełna. Dobierz kartę.</li><li>Obróć swoje ryby do pionu. Odwrócone do góry nogami zostają tak do końca tej tury.</li><li>Zagrywaj karty, raz złów z łowiska, raz zmień pogodę (2 🪱).</li><li>Zaatakowała albo jest nowa: obróć bokiem.</li><li>Ryba zabita podczas swojego ataku nie idzie do siatki rywala.</li><li>Rany ryb zostają: zaznacz je kostką albo żetonem.</li></ol>`}
   return `<div class="card t-misc h-spec r1"><div class="cf">${RIV}<div class="plate"><span class="nm">${title}</span></div><div class="tbox">${body}</div><div class="foot"><span>${kind==='help'?'ŚCIĄGA':'LICZNIK'}</span><span></span><span>FISHEZZ</span></div></div></div>`;
 }
 function renderHand(){
@@ -2275,21 +2400,21 @@ function render(){
   const lg=G.logs.slice(-2),lt=l=>typeof l==='string'?l:l.h;$('#log').innerHTML=lg.map((l,i)=>i<lg.length-1?`<span class="old">${lt(l)}</span>`:lt(l)).join('<br>');
   const j=$('#journal'),nL=G.logs.length;let cur=-1;
   j.innerHTML=G.logs.map((l,i)=>{if(typeof l==='string')l={h:l,t:-1};const who=l.t===0?'lme':l.t===1?'lop':'lsys',rec=i>=nL-3?' lnew':'';
-    if(l.k==='turn')return `<div class="lg lturn ${who}">${l.t===0?'▼ TWOJA TURA':'▲ TURA RYWALA'}</div>`;
+    if(l.k==='turn')return `<div class="lg lturn ${who}">${l.t===0?'▼ TWOJA TURA':'▲ TURA RYWALA'}${l.n?' '+l.n:''}</div>`;
     const th=l.c&&CARD[l.c]?`<img class="lth" src="${art(CARD[l.c])}" alt="" data-card="${l.c}">`:'';
     return `<div class="lg ${who}${rec}">${th}<span>${logHtml(l)}</span></div>`}).join('');j.scrollTop=j.scrollHeight;
-  $('#turnflag').textContent=G.over?'KONIEC':G.turn===0?'▼ TWOJA TURA ▼':'▲ TURA RYWALA ▲';
+  renderTurnflag();
   renderPiles();renderHand();renderDetail();renderButton();
   if(PV&&!document.body.contains(PV.anchor))hidePreview();
   if(G.peek&&G.peek.p===0&&!$('#peekbox'))openPeek();
 }
 function openPeek(){
   const P=G.peek,box=document.createElement('div');box.id='peekbox';box.className='peekbox';
-  const draw=()=>{box.innerHTML=`<div class="pkt">🐉 Arowana: dwie karty z wierzchu talii</div><div class="pkrow">${P.ids.map((id,k)=>`<div class="pkc">${cardHtml(CARD[id],-1)}<div class="pkb"><button class="act pb ${P.take[k]?'':'alt'}" data-pk="${k}:1">Weź</button><button class="act pb ${P.take[k]?'alt':''}" data-pk="${k}:0">Na spód</button></div></div>`).join('')}</div><button class="act pb" data-pk="ok">Gotowe</button>`};
+  const draw=()=>{box.innerHTML=`<div class="pkt">🐉 Arowana: weź jedną kartę, druga idzie na spód</div><div class="pkrow">${P.ids.map((id,k)=>`<div class="pkc">${cardHtml(CARD[id],-1)}<div class="pkb"><button class="act pb ${P.take[k]?'':'alt'}" data-pk="${k}:1">Weź</button><button class="act pb ${P.take[k]?'alt':''}" data-pk="${k}:0">Na spód</button></div></div>`).join('')}</div><button class="act pb" data-pk="ok">Gotowe</button>`};
   draw();document.body.appendChild(box);
   box.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;e.stopPropagation();
     if(b.dataset.pk==='ok'){box.remove();doAct({k:'peek',p:0,take:P.take.slice()});return}
-    const [k,v]=b.dataset.pk.split(':');P.take[+k]=v==='1';sfx('click');draw()});
+    const [k,v]=b.dataset.pk.split(':');const want=v==='1';P.take=P.ids.map((_,j)=>P.ids.length<2?(j===+k?want:P.take[j]):(j===+k?want:!want));sfx('click');draw()});
 }
 
 /* ---------- effects ---------- */
@@ -2460,8 +2585,10 @@ document.addEventListener('click',e=>{
 });
 function tapPreview(k){const key=k.dataset.key;if(!G||!/^[feftx]/.test(key)||key==='x1'||key[0]==='w')return false;
   if(!busy&&G.turn===0&&UI.tgt&&tk(key))return false;
-  if(key[0]==='f'){const {f,p}=find(+key.slice(1));if(!f)return false;if(p===0&&!busy&&G.turn===0&&canAtk(f,0))return false;UI.info=cardInfo(CARD[f.id],f,p);renderDetail()}
-  stickyPreview(k);return !!PV}
+  /* dotyk: dotkniecie ryby (tez wlasnej) = podglad; atak tylko przeciagnieciem */
+  if(key[0]==='f'){const {f,p}=find(+key.slice(1));if(!f)return false;UI.info=cardInfo(CARD[f.id],f,p);renderDetail()}
+  if(justHid(k)){LASTHID=null;return true}
+  stickyPreview(k);return !!PV||key[0]==='f'}
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&UI.tgt){UI.tgt=null;render();return}
   if(e.key!=='Enter'&&e.key!==' ')return;
@@ -2488,9 +2615,10 @@ function previewHtml(key){
   return null;
 }
 function showPreview(anchor){
-  const html=anchor.dataset.card?cardHtml(CARD[anchor.dataset.card],-1):previewHtml(anchor.dataset.key||('t'+anchor.dataset.tro));if(!html)return;
+  const _hid=anchor.dataset.hand!=null&&G?G.p[0].hand[+anchor.dataset.hand]:null;
+  const html=anchor.dataset.card?cardHtml(CARD[anchor.dataset.card],-1):_hid?cardHtml(CARD[_hid],-1):previewHtml(anchor.dataset.key||('t'+anchor.dataset.tro));if(!html)return;
   hidePreview();
-  const w=document.createElement('div');w.className='preview';const _cid=anchor.dataset.card||(()=>{const k=anchor.dataset.key;if(!k)return null;if(k[0]==='f'){const q=find(+k.slice(1));return q&&q.f?q.f.id:null}if(k[0]==='w')return G&&G.pond&&G.pond.row[+k.slice(1)];return null})();
+  const w=document.createElement('div');w.className='preview';const _cid=anchor.dataset.card||_hid||(()=>{const k=anchor.dataset.key;if(!k)return null;if(k[0]==='f'){const q=find(+k.slice(1));return q&&q.f?q.f.id:null}if(k[0]==='w')return G&&G.pond&&G.pond.row[+k.slice(1)];return null})();
   w.innerHTML=html+(_cid&&CARD[_cid]?kwGloss(CARD[_cid]):'');
   document.body.appendChild(w);
   const cw=w.offsetWidth,ch=w.offsetHeight;
@@ -2506,8 +2634,14 @@ function hidePreview(){if(PV){PV.el.remove();PV=null}}
 /* dotyk: podglad zostaje po puszczeniu palca, chowa go nastepne dotkniecie gdziekolwiek */
 let LASTPT='mouse',SWALLOW=0;
 function stickyPreview(a){showPreview(a);if(PV)PV.sticky=true}
+/* dotkniecie gdziekolwiek chowa podglad, ale nie zjada dotkniecia (np. wymiana karty w mulliganie dziala od razu);
+   dotkniecie tej samej karty tylko zamyka podglad */
+let LASTHID=null;
+const pvId=a=>!a||!a.dataset?'':a.dataset.mull!=null?'m'+a.dataset.mull:a.dataset.hand!=null?'h'+a.dataset.hand:(a.dataset.key||a.dataset.card||('t'+a.dataset.tro));
+const justHid=a=>!!LASTHID&&Date.now()-LASTHID.t<900&&LASTHID.id===pvId(a);
+function stickyToggle(a){if(justHid(a)){LASTHID=null;return false}stickyPreview(a);return !!PV}
 window.addEventListener('pointerdown',e=>{LASTPT=e.pointerType||'mouse';
-  if(PV&&PV.sticky&&e.pointerType!=='mouse'){hidePreview();SWALLOW=Date.now();e.stopPropagation();e.preventDefault()}},true);
+  if(PV&&PV.sticky&&e.pointerType!=='mouse'){LASTHID={id:pvId(PV.anchor),t:Date.now()};hidePreview()}},true);
 window.addEventListener('click',e=>{if(SWALLOW&&Date.now()-SWALLOW<800){SWALLOW=0;e.stopPropagation();e.preventDefault()}},true);
 function renderPiles(){const el=$('#piles');if(!el)return;
   const one=p=>{const g=G.p[p].grave,top=g.length?CARD[g[g.length-1]]:null;
@@ -2539,8 +2673,8 @@ function openGrave(p){closeGrave();hidePreview();const g=G.p[p].grave,cnt={};g.f
 }
 function closeGrave(){const b=$('#graveBox');if(b)b.remove()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-grave]');if(g&&G){e.stopPropagation();e.preventDefault();openGrave(+g.dataset.grave);return}
-  const lc=e.target.closest('#journal [data-card],#turnSum [data-card]');if(lc){e.stopPropagation();if(PV&&PV.anchor===lc)hidePreview();else if(LASTPT!=='mouse')stickyPreview(lc);else showPreview(lc);return}
-  const gc=LASTPT!=='mouse'&&e.target.closest('#graveBox [data-card],[data-tro]');if(gc){e.stopPropagation();stickyPreview(gc)}},true);
+  const lc=e.target.closest('#journal [data-card],#turnSum [data-card]');if(lc){e.stopPropagation();if(LASTPT!=='mouse')stickyToggle(lc);else if(PV&&PV.anchor===lc)hidePreview();else showPreview(lc);return}
+  const gc=LASTPT!=='mouse'&&e.target.closest('#graveBox [data-card],[data-tro]');if(gc){e.stopPropagation();stickyToggle(gc)}},true);
 function openWeather(){
   closeCatch();if(!G.weather)return;
   const c=CARD[G.weather.next],pl=G.p[0];let why='';
@@ -2582,8 +2716,9 @@ let PD=null;
 const myTurn=()=>G&&!G.over&&!busy&&G.turn===0;
 document.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
-  const b=e.target.closest('[data-key^="f"],[data-key^="e"],[data-key^="t"],[data-key^="w"],[data-key^="x"],[data-tro],[data-card]');
-  if(b&&e.pointerType!=='mouse'){const lp={x0:e.clientX,y0:e.clientY,shown:false};lp.t=setTimeout(()=>{lp.shown=true;stickyPreview(b);if(PD&&PD.el)PD.el.classList.remove('lift');PD=null},380);LP=lp}
+  const b=e.target.closest('[data-hand],[data-key^="f"],[data-key^="e"],[data-key^="t"],[data-key^="w"],[data-key^="x"],[data-tro],[data-card]');
+  /* przytrzymanie = podglad; po nim nadal mozna przeciagnac karte */
+  if(b&&e.pointerType!=='mouse'){const lp={x0:e.clientX,y0:e.clientY,shown:false};lp.t=setTimeout(()=>{lp.shown=true;stickyPreview(b)},380);LP=lp}
   if(!G||G.over)return;
   const h=e.target.closest('[data-hand]');
   if(h){PD={kind:'card',i:+h.dataset.hand,x0:e.clientX,y0:e.clientY,el:h};h.classList.add('lift');return}
@@ -2605,7 +2740,10 @@ document.addEventListener('pointerup',e=>{
     if(shown){SWALLOW=Date.now();if(PD&&!PD.dragging){PD.el&&PD.el.classList.remove('lift');PD=null}return}}
   if(!PD)return;
   const pd=PD;PD=null;
-  if(!pd.dragging){if(pd.kind==='card'){pd.el.classList.remove('lift');onHand(pd.i)}return}
+  if(!pd.dragging){if(pd.kind==='card'){pd.el.classList.remove('lift');
+      /* telefon/tablet: dotkniecie karty w rece = podglad; zagrywa sie tylko przeciagnieciem */
+      if(e.pointerType!=='mouse'){const c=CARD[G.p[0].hand[pd.i]];UI.sel=null;if(stickyToggle(pd.el)&&c){UI.info=cardInfo(c)}else UI.info=null;renderDetail();renderButton()}
+      else onHand(pd.i)}return}
   suppressClick=true;setTimeout(()=>{suppressClick=false},50);
   pd.kind==='card'?endCardDrag(pd,e):endFishDrag(pd,e);
 });
@@ -2777,6 +2915,9 @@ function deckSelHtml(lab){const k=selStarter();
   return `${lab?`<span class="dslab">${lab}</span>`:''}<button class="chip dk${k<0?' on':''}" data-ds="-1">🃏 Moja talia<i>${deckWaters(COL.deck)}</i></button>`
     +STARTERS.map((s,i)=>`<button class="chip dk${k===i?' on':''}" data-ds="${i}" title="Talia startowa ${i+1}">${s.n}<i>${deckWaters(s.d)}</i></button>`).join('')}
 function renderDeckSel(){const m=$('#deckSel');if(m)m.innerHTML=deckSelHtml('Grasz talią:')}
+function aiSel(){const v=COL.lv;return Number.isInteger(v)&&v>=0&&v<AILV.length?v:2}
+function renderLvSel(){const m=$('#lvSel');if(!m)return;const k=aiSel(),bw=(loadStats().lvw)||{};
+  m.innerHTML=`<span class="dslab">Rywal:</span>`+AILV.map((l,i)=>`<button class="chip dk lv${k===i?' on':''}" data-lv="${i}" title="${l.name}: ${l.diff}"><img src="${art(CARD[l.id])}" alt=""><span>${l.name}${bw[l.id]?' ✓':''}<i>${l.diff}</i></span></button>`).join('')}
 function pickDeck(v){COL.sel=v<0?-1:v;saveCol();renderDeckSel()}
 /* ---------- deck builder ---------- */
 const BV={tab:'col',hab:'all',msg:'',warn:false,f:{}};
@@ -3404,7 +3545,7 @@ async function finishTear(v){
 function toMenu(){
   ['#end','#builder','#packs'].forEach(s=>$(s).classList.add('hidden'));
   $('#stats').textContent=statsText();
-  $('#menuCoins').innerHTML=coinBar();renderMenuStat();renderDeckSel();
+  $('#menuCoins').innerHTML=coinBar();renderMenuStat();renderDeckSel();renderLvSel();
   $('#packBtn').textContent=COL.packs?`🎁 Paczki (${COL.packs})`:'🎁 Paczki';
   $('#packBtn').classList.toggle('pulse',COL.packs>0);
   $('#start').classList.remove('hidden');
@@ -3449,12 +3590,12 @@ function rulesSheet(){
     <h3>Zestaw i talia</h3>
     <p>${PLAYABLE.length} kart w siedmiu paczkach, ${PLAYABLE.filter(c=>c.type==='fish'&&c.rar<3).length} kart łowiska (zielone rewersy), 2 karty wędkarza, 2 ściągi. Potrzebujesz jeszcze 2 spinaczy na gracza. Talia: <b>30 kart</b>, maks. 2 kopie karty, legendarna (3 złote klejnoty) tylko 1, otoczenia z najwyżej <b>2 różnych wód</b>.</p>
     <h3>Przygotowanie</h3>
-    <ol><li>Połóż talię na karcie wędkarza, spinacze przynęty na 0.</li><li>Losujcie, kto zaczyna. Zaczynający dobiera 3 karty i w pierwszej turze nie dobiera. Drugi gracz dobiera 4 i w pierwszej turze ma +1 przynętę.</li><li>Każdy może raz wymienić dowolne karty z ręki (wtasuj i dobierz tyle samo).</li><li>Odkryj 3 karty łowiska na środku.</li></ol>
+    <ol><li>Połóż talię na karcie wędkarza, spinacze przynęty na 0.</li><li>Losujcie, kto zaczyna. Zaczynający dobiera 3 karty i w pierwszej turze nie dobiera. Drugi gracz dobiera 4, bierze kartę Słoik robaków i w pierwszej turze ma +1 przynętę.</li><li>Każdy może raz wymienić dowolne karty z ręki (wtasuj i dobierz tyle samo).</li><li>Odkryj 3 karty łowiska na środku.</li></ol>
     <h3>Tura</h3>
-    <ol><li>Maks. przynęta +1 (do 8), uzupełnij przynętę do pełna. Dobierz kartę.</li><li>Obróć swoje ryby do pionu.</li><li>Zagrywaj karty za przynętę. Raz na turę możesz łowić.</li><li>Atakuj. Zakończ turę: <b>wszystkie rany znikają</b>.</li></ol>
+    <ol><li>Maks. przynęta +1 (do 8), uzupełnij przynętę do pełna. Dobierz kartę.</li><li>Obróć swoje ryby do pionu.</li><li>Zagrywaj karty za przynętę. Raz na turę możesz łowić.</li><li>Atakuj i zakończ turę. <b>Rany ryb zostają</b>.</li></ol>
     <h3>Walka</h3>
     <p class="pbox"><b>Łódka:</b> każdy gracz ma łódkę z 20 punktami życia. Gdy ryba zaatakuje rywala, jego łódka traci tyle życia, ile ryba ma ataku. <b>Naprawa X</b> przywraca łódce X życia, ale nie ponad 20. Gdy musisz dobrać kartę z pustej talii, łódka traci 1 życia.</p>
-    <p>Ryba atakuje raz na turę rybę rywala albo samego rywala. Dwie ryby <b>zadają sobie obrażenia naraz</b>. Ryba ginie, gdy w jednej turze dostanie tyle obrażeń, ile ma życia. Jeśli przeżyje, na koniec tury jest znowu cała. Nic nie trzeba zapisywać: obrażenia w tej turze łatwo zapamiętać.</p>
+    <p>Ryba atakuje raz na turę rybę rywala albo samego rywala. Dwie ryby <b>zadają sobie obrażenia naraz</b>. Obrażenia zostają na rybie: zaznacz je kostką albo żetonem. Ryba ginie, gdy suma jej obrażeń dorówna życiu.</p>
     <p class="pbox"><b>Ryby z dwóch wód</b> (np. Szczupak) dostają premie z otoczeń obu swoich wód.</p>
     <h3>Ułożenie karty mówi wszystko</h3>
     <p><b>Pion:</b> ryba gotowa do ataku.<br><b>Bokiem:</b> już atakowała albo dopiero wpłynęła (z Pędem wchodzi w pionie).<br><b>Do góry nogami:</b> unieruchomiona (Sieć, Latarnik, Zastawka). Nie zaatakuje w swojej najbliższej turze, a na jej koniec wraca do pionu.</p>
@@ -3463,7 +3604,7 @@ function rulesSheet(){
     <h3>Karty jako znaczniki</h3>
     <p><b>Ciężarek</b> wsuń pod rybę, tak żeby było widać brzeg. Zostaje, dopóki ryba żyje.<br><b>Spławik</b> połóż na rybie rywala, a na początku swojej tury go rozpatrz.<br><b>Ciemność, Monsun, Słoik robaków</b> leżą odkryte przed tobą do twojej następnej tury, potem idą na stos.</p>
     <h3>Otoczenia</h3>
-    <p>Maks. 2, trzecie zastępuje jedno z twoich. Twoje ryby z tej wody dostają premię:<br>🪸 <b>Rafa:</b> +1 ataku, +1 życia.<br>🌑 <b>Głębiny:</b> +2 życia, a ryba z głębin leżąca bokiem po wpłynięciu jest nietykalna.<br>🌿 <b>Rzeka:</b> +1 życia, nowe ryby z rzeki od razu mogą atakować ryby (nie gracza).<br>🪷 <b>Jezioro:</b> +1 ataku, a łowienie kosztuje cię 1 przynętę mniej.</p>
+    <p>Maks. 2, trzecie zastępuje jedno z twoich. Twoje ryby z tej wody dostają premię:<br>🪸 <b>Rafa:</b> +1 ataku, +1 życia.<br>🌑 <b>Głębiny:</b> +2 życia, a ryba z głębin leżąca bokiem po wpłynięciu jest nietykalna.<br>🌿 <b>Rzeka:</b> nowe ryby z rzeki od razu mogą atakować ryby (nie gracza).<br>🪷 <b>Jezioro:</b> +1 ataku, a łowienie kosztuje cię 1 przynętę mniej.</p>
     <h3>Słowa kluczowe</h3>
     <p><b>Strażnik:</b> rywal musi najpierw atakować tę rybę.<br><b>Pęd:</b> atakuje już w turze wystawienia.<br><b>Wejście:</b> działa raz, gdy kładziesz rybę (także z łowiska).<br><b>Ukryta:</b> nie można jej zaatakować ani wskazać sztuczką.</p>
     <h3>Łowisko i trofea</h3>
@@ -3487,7 +3628,9 @@ function statsText(){const s=loadStats();return s.w+s.l?`Wygrane: ${s.w}  Poraż
 function showEnd(){
   const won=winner()===0,st=loadStats(),kg=G.winType==='kg';
   sfx(won?'win':'lose');
-  if(won)st.w++;else st.l++;saveStats(st);
+  if(won)st.w++;else st.l++;
+  if(won&&MODE.kind==='cpu'&&G.ai!=null){st.lvw=st.lvw||{};const id=AILV[G.ai].id;st.lvw[id]=(st.lvw[id]||0)+1}
+  saveStats(st);
   $('#endTxt').textContent=won?'Wygrana!':'Porażka';
   $('#endSub').textContent=kg?(won?`Twoja siatka waży ${tkg(0)} kg. Rekordowy połów!`:`Siatka rywala waży ${tkg(1)} kg. Spróbuj jeszcze raz.`)
     :(won?`Łódka rywala zatonęła! Twojej zostało ${G.p[0].boat} życia.`:`Twoja łódka zatonęła. Łódce rywala zostało ${G.p[1].boat} życia. Spróbuj jeszcze raz.`);
@@ -3504,7 +3647,7 @@ function begin(){
 let MULL=new Set();
 function showMull(first){
   MULL=new Set();
-  $('#mullInfo').innerHTML=`${first===0?'<b>Zaczynasz ty.</b>':'<b>Zaczyna rywal</b>, więc masz kartę więcej.'} Dotknij karty, które chcesz wymienić. Wrócą do talii, a w ich miejsce dobierzesz nowe.`;
+  $('#mullInfo').innerHTML=`${first===0?'<b>Zaczynasz ty.</b>':'<b>Zaczyna rywal</b>, więc masz kartę więcej i Słoik robaków.'} Dotknij karty, które chcesz wymienić. Wrócą do talii, a w ich miejsce dobierzesz nowe.`;
   renderMull();$('#mull').classList.remove('hidden');
 }
 function renderMull(){
@@ -3514,7 +3657,9 @@ function renderMull(){
 $('#mull').addEventListener('click',e=>{
   if(suppressClick)return;
   const m=e.target.closest('[data-mull]');if(!m)return;sfx('pick');
-  const i=+m.dataset.mull;MULL.has(i)?MULL.delete(i):MULL.add(i);hidePreview();renderMull();
+  const i=+m.dataset.mull;MULL.has(i)?MULL.delete(i):MULL.add(i);const again=justHid(m);hidePreview();renderMull();
+  /* dotyk: kazde dotkniecie przelacza wymiane i pokazuje podglad; ponowne dotkniecie tej samej karty go chowa */
+  if(LASTPT!=='mouse'&&!again){const el=$(`#mullCards [data-mull="${i}"]`);if(el)stickyPreview(el)}LASTHID=null;
 });
 $('#mullGo').addEventListener('click',async()=>{
   hidePreview();
@@ -3547,6 +3692,7 @@ $('#menu').addEventListener('click',onMenu);
 $('#openPack').addEventListener('click',openPacks);
 $('#deckBtn').addEventListener('click',()=>openBuilder());
 $('#deckSel').addEventListener('click',e=>{const b=e.target.closest('[data-ds]');if(b){pickDeck(+b.dataset.ds);snd&&snd('click')}});
+$('#lvSel').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b){COL.lv=+b.dataset.lv;saveCol();renderLvSel();sfx('pick')}});
 $('#packBtn').addEventListener('click',openPacks);
 $('#builder').addEventListener('click',e=>{if(!suppressClick)builderClick(e)});
 {const onF=e=>{const el=e.target.closest('[data-fk]');if(!el)return;BV.f[el.dataset.fk]=el.value;el.classList.toggle('on',!!el.value);
@@ -3582,7 +3728,7 @@ const CUP=[
  {name:'Bracia Wąsacze',ico:'🧔',art:'sum',d:'Liczą tylko kilogramy. Ich siatka zawsze jest pełna.',rar:2,leg:['sandacz'],base:['env_jezioro','env_jezioro','env_rzeka','sum','sum','szczupak','szczupak','sielawa','sielawa','sandacz','zaneta']},
  {name:'Profesor Sonar',ico:'🔬',art:'echosonda',d:'Naukowiec z echosondą. Ma pułapkę na wszystko.',rar:2,leg:['latimeria'],base:['env_rafa','env_rafa','env_glebiny','echosonda','siec','siec_ryb','wiecierz','zastawka','straz','harpun','wedka','latimeria']},
  {name:'Wędkarka Ola',ico:'⚡',art:'potokowy',d:'Mistrzyni szybkich ataków na łódkę. Gra bez litości.',rar:3,leg:['napoleon','arowana'],base:['env_rzeka','env_rzeka','env_rafa','potokowy','potokowy','halas','halas','tunczyk','tunczyk','barrakuda','barrakuda','napoleon','arowana','haczyk']},
- {name:'Król Jeziora',ico:'👑',art:'sum_olbrzym',d:'Legenda zawodów. Mówią, że złowił Suma olbrzyma gołymi rękami.',rar:3,leg:['sum_olbrzym','sandacz','latimeria','wampirzyca','manta'],base:['env_jezioro','env_jezioro','env_glebiny','env_glebiny','sum_olbrzym','sandacz','latimeria','wampirzyca','manta','lin','sum','sum','kalmar','kalmar'],boss:1}];
+ {name:'Król Jeziora',ico:'👑',art:'sum_olbrzym',d:'Legenda zawodów. Mówią, że złowił Suma olimpijczyka gołymi rękami.',rar:3,leg:['sum_olbrzym','sandacz','latimeria','wampirzyca','manta'],base:['env_jezioro','env_jezioro','env_glebiny','env_glebiny','sum_olbrzym','sandacz','latimeria','wampirzyca','manta','lin','sum','sum','kalmar','kalmar'],boss:1}];
 const CUPDECKS={};
 function cupDeck(i){return CUPDECKS[i]||(CUPDECKS[i]=seeded(9100+i*77,()=>{const o=CUP[i],pool={};
   PLAYABLE.forEach(c=>{if(c.rar<=Math.min(o.rar,2)||o.leg.includes(c.id))pool[c.id]=maxCopies(c)});
@@ -3744,7 +3890,7 @@ async function netHandle(m){
       UI.sel=null;UI.tgt=null;UI.info=null;UI.drag=null;busy=false;
       G={human:true,online:true,turn:-1,n:0,p:[mkPlayer([]),mkPlayer([])],logs:[],fx:[],lunge:null,over:false,entered:new Set(),sprung:[]};
       G.oppName=String(m.name||'Rywal').slice(0,14);applySync(m.s);
-      G.logs=[G.first===0?'Zaczynasz! W pierwszej turze nie dobierasz karty. Rywal ma 1 kartę więcej, Kopanie robaków i +1 przynętę w pierwszej turze.':'Zaczyna rywal. Masz 1 kartę więcej, Kopanie robaków i +1 przynętę w pierwszej turze.'];
+      G.logs=[G.first===0?'Zaczynasz! W pierwszej turze nie dobierasz karty. Rywal ma 1 kartę więcej, Słoik robaków i +1 przynętę w pierwszej turze.':'Zaczyna rywal. Masz 1 kartę więcej, Słoik robaków i +1 przynętę w pierwszej turze.'];
       render();showMull(G.first);return}
     if(m.t==='act'){await act(()=>execA(mirrorA(m.a)));return}
     if(m.t==='sync'){applySync(m.s);if(G.over===false&&winner()===null)busy=false;render();return}
