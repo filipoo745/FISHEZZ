@@ -360,6 +360,8 @@ button.link{background:none;border:0;color:var(--ink);font:inherit;font-size:16p
 .screen{position:fixed;inset:0;z-index:80;background:linear-gradient(180deg,var(--sea1),var(--sea2));display:flex;flex-direction:column;
   padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 8px)}
 .screen.hidden{display:none}
+/* telefon/tablet: cala kolekcja przewija sie razem z naglowkiem i filtrami (wczesniej na karty zostawal waski pasek u dolu) */
+@media (max-width:999px),(max-height:679px){#builder{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#builder .bhead,#builder .bbody{flex:none}#builder .bbody{overflow:visible}}
 .muted{color:var(--muted)}
 .bhead,.bbody,.btest{width:100%;max-width:760px;margin:0 auto}
 .bhead{display:flex;flex-direction:column;gap:7px;padding-bottom:6px;flex:none}
@@ -1108,7 +1110,7 @@ const CARDS=[
   s:{shape:'coral',o:'#5a2016'}},
  {id:'env_glebiny',kwd:'',short:'ryby z głębin +2 życia',type:'env',name:'Głębiny',hab:'glebiny',cost:2,n:2,rar:1,txt:'Twoje ryby z głębin: +2 życia. Nowe są nietykalne przez 1 turę.',
   s:{shape:'abyss',o:'#0b0818',flat:1}},
- {id:'env_rzeka',kwd:'',short:'ryby z rzeki: Skok',type:'env',name:'Rzeka',hab:'rzeka',cost:2,n:2,rar:1,txt:'Twoje ryby z rzeki mają Skok (od razu atakują ryby).',
+ {id:'env_rzeka',kwd:'',short:'ryby z rzeki: Skok (2 Rzeki: +1 ataku)',type:'env',name:'Rzeka',hab:'rzeka',cost:2,n:2,rar:1,txt:'Twoje ryby z rzeki mają Skok (od razu atakują ryby). Druga Rzeka daje im też +1 ataku.',
   s:{shape:'reeds',o:'#14220c'}},
  // --- sztuczki ---
  {id:'siec',kwd:'',short:'unieruchom rybę',type:'spell',name:'Sieć',hab:'spec',cost:0,n:1,rar:2,txt:'Ryba rywala nie zaatakuje w jego następnej turze.',
@@ -1134,7 +1136,7 @@ const CARDS=[
   s:{rx:9,ry:3,m:'#a8a462',b:'#f2e8c8',f:'#8a8a5a',o:'#1e2414',spots:1,fin:2}},
  {id:'brzana',w:4,type:'fish',pack:'europa',name:'Brzana',hab:'rzeka',cost:3,atk:2,hp:4,n:2,rar:1,guard:1,txt:'Strażnik: rywal musi najpierw atakować ją.',
   s:{rx:10,ry:3,m:'#9a8a4a',b:'#e8dcae',f:'#c86a3a',o:'#2a2410',whisk:1,fin:2}},
- {id:'potokowy',kwd:'',w:2,type:'fish',pack:'europa',name:'Pstrąg potokowy',hab:'rzeka',cost:3,atk:3,hp:4,n:2,rar:1,txt:'Zwykła ryba bez zdolności.',
+ {id:'potokowy',kwd:'',w:2,type:'fish',pack:'europa',name:'Pstrąg potokowy',hab:'rzeka',cost:3,atk:3,hp:3,n:2,rar:1,txt:'Zwykła ryba bez zdolności.',
   s:{rx:9,ry:3,m:'#8a8a4a',b:'#f0d8a0',f:'#c8742a',o:'#1e2410',spots:1,fin:2}},
  {id:'wegorz_w',w:3,type:'fish',pack:'europa',name:'Węgorz wędrowny',hab:'rzeka',hab2:'glebiny',cost:3,atk:2,hp:4,n:2,rar:1,txt:'Gdy zginie, wtasuj go do swojej talii.',
   s:{rx:11,ry:2,m:'#5a5e5a',b:'#dcdcd4',f:'#3a3e3a',o:'#0a0a0c'}},
@@ -1167,11 +1169,11 @@ const CARDS=[
  // ===== Azja =====
  {id:'bojownik',w:1,type:'fish',pack:'azja',name:'Bojownik',hab:'rzeka',cost:2,atk:3,hp:1,n:2,rar:1,noFace:1,txt:'Pojedynek: atakuje tylko ryby.',
   s:{rx:5,ry:3,cx:14,m:'#c82a5a',b:'#e84a7a',f:'#7a2aa8',o:'#2a0a1a',fin:3,tl:7}},
- {id:'strzelczyk',w:2,type:'fish',pack:'azja',name:'Strzelczyk',hab:'rzeka',cost:3,atk:2,hp:2,n:2,rar:1,txt:'Wejście: 2 obrażeń rybie rywala.',
+ {id:'strzelczyk',w:2,type:'fish',pack:'azja',name:'Strzelczyk',hab:'rzeka',cost:3,atk:1,hp:2,n:2,rar:1,txt:'Wejście: 2 obrażeń rybie rywala.',
   s:{rx:7,ry:4,m:'#dcdcb4',b:'#f6f6e2',f:'#2a2a2a',st:'#2a2a2a',o:'#1a1a14',stripes:[10,14,17],fin:2,cx:12,squirt:1}},
  {id:'fugu',w:2,type:'fish',pack:'azja',name:'Fugu',hab:'rafa',cost:3,atk:1,hp:3,n:2,rar:1,txt:'Trucizna: ryba, która ją zabije, też ginie.',
   s:{rx:6,ry:5,m:'#c8b890',b:'#f5ecd0',f:'#8a7a50',st:'#4a3a1a',o:'#2e2614',spikes:1,spots:1,cx:12}},
- {id:'arowana',w:4,type:'fish',pack:'azja',name:'Arowana',hab:'rzeka',cost:6,atk:4,hp:6,n:1,rar:3,txt:'Wejście: spójrz na 2 górne karty talii, jedną weź, drugą daj na spód. Ginąc, wraca na rękę.',
+ {id:'arowana',w:4,type:'fish',pack:'azja',name:'Arowana',hab:'rzeka',cost:6,atk:4,hp:5,n:1,rar:3,txt:'Wejście: spójrz na 2 górne karty talii, jedną weź, drugą daj na spód. Ginąc, wraca na rękę.',
   s:{rx:11,ry:3,m:'#d8a020',b:'#f5d060',f:'#c87a10',st:'#fff0a0',o:'#3a2400',spots:1,whisk:1,fin:2}},
  {id:'monsun',type:'spell',pack:'azja',name:'Monsun',hab:'spec',cost:1,n:1,rar:2,nt:1,txt:'Do twojej następnej tury twoje ryby dostają o 1 mniej obrażeń. Dobierz kartę.',
   s:{shape:'storm',noBolt:1,o:'#20262c'}},
@@ -1491,8 +1493,8 @@ const costOf=(p,c)=>c.type==='fish'?Math.max(0,c.cost-(G.p[p].disc||0)):c.cost+(
 const envN=(p,h)=>G.p[p].env.filter(e=>CARD[e].hab===h).length;
 const envF=(p,c)=>HABS(c).reduce((a,h)=>a+envN(p,h),0);
 const envAt=h=>h==='rafa'||h==='jezioro'?1:0;
-const envLbl=(h,n=1)=>{if(h==='rzeka')return '⚡ Skok';const a=n*envAt(h),v=n*envHp(h);return a&&v?`+${a}/+${v}`:a?`+${a} ⚔`:`+${v} ❤`};
-const envA=(p,c)=>HABS(c).reduce((a,h)=>a+(h==='rafa'||h==='jezioro'?envN(p,h):0),0);
+const envLbl=(h,n=1)=>{if(h==='rzeka')return n>=2?'⚡ Skok +1 ⚔':'⚡ Skok';const a=n*envAt(h),v=n*envHp(h);return a&&v?`+${a}/+${v}`:a?`+${a} ⚔`:`+${v} ❤`};
+const envA=(p,c)=>HABS(c).reduce((a,h)=>a+(h==='rafa'||h==='jezioro'?envN(p,h):h==='rzeka'&&envN(p,h)>=2?1:0),0);
 const alive=p=>G.p[p].board.filter(x=>!x.dead);
 function fAtk(f,p){const c=CARD[f.id],w=WX();let a=(f.id==='mietus'&&(w==='w_pelnia'||w==='w_mgla'||w==='w_burza')?2:0)+c.atk+envA(p,c)+f.am+(f.ta||0)+(w==='w_upal'&&(inHab(c,'rafa')||inHab(c,'jezioro'))?1:0)+(w==='w_roztopy'&&inHab(c,'rzeka')?1:0);
   if(f.id==='pirania')a+=alive(p).filter(x=>x!==f&&x.id==='pirania').length;
@@ -1626,7 +1628,6 @@ function startTurn(p){
   if(WX()==='w_burza'&&G.n>1){dmgHero(p,1,true);say(`Burza: ${p===0?'twoja łódka':'łódka rywala'} dostaje 1 obrażeń.`)}
   pl.board.forEach(f=>{if(f.id==='rekin_wielkogeb'&&!f.dead){dmgHero(1-p,1);say(`Rekin wielkogębowy uderza w ${p===0?'łódkę rywala':'twoją łódkę'}: −1.`)}});
   say(p===0?'<b>Twoja tura.</b>':'<b>Tura rywala.</b>');
-  if(G.human&&p===0&&G.n>1)setTimeout(showTurnSum,350);
 }
 function endTurn(p){
   const pl=G.p[p];
@@ -2269,7 +2270,7 @@ const FLV={
 };
 CARDS.forEach(c=>{if(FLV[c.id]){c.ab=FLV[c.id][0];c.fl=FLV[c.id][1]}});
 /* ---------- keywords (tagi): one name per mechanic ---------- */
-const KWTXT={"blazenek": "Wejście: Naprawa 2 (twoja łódka odzyskuje 2 życia).", "rozdymka": "Zwykła ryba bez zdolności.", "tunczyk": "Zwykła ryba bez zdolności.", "barrakuda": "Pęd: może atakować od razu.", "rekin": "Szał: gdy zabije rybę, może zaatakować jeszcze raz.", "napoleon": "Król rafy: twoje inne ryby z rafy mają +1 ataku.", "manta": "Strażnik. Opiekunka: ataki na inne twoje ryby są słabsze o 1.", "latarnik": "Wejście: najsilniejsza ryba rywala traci następny atak.", "kalmar": "Strażnik: rywal musi najpierw atakować tę rybę.", "karp": "Strażnik: rywal musi najpierw atakować tę rybę.", "brzana": "Strażnik: rywal musi najpierw atakować tę rybę.", "blystka_t": "Strażnik: rywal musi najpierw atakować tę rybę.", "latimeria": "Wejście: Naprawa 3 (twoja łódka odzyskuje 3 życia).", "losos": "Wejście: dobierz kartę.", "koi": "Na koniec twojej tury: Naprawa 2.", "szczupak": "Łowca: +2 obrażeń przeciw rybom z atakiem do 3.", "env_rzeka": "Twoje ryby z rzeki mają Skok (od razu atakują ryby).", "sum": "Łup (gdy zabije rybę): Naprawa 2.", "sandacz": "Łup (gdy zabije rybę): najcięższa ryba z łowiska idzie do twojej siatki.", "pstrag": "Zwykła ryba bez zdolności.", "niszczuka": "Zwykła ryba bez zdolności.", "arapaima": "Skok: od razu może atakować ryby (nie gracza). Łuska: odporna na sztuczki i zasadzki rywala.", "lin": "Strażnik. Łuska: odporna na sztuczki i zasadzki rywala.", "wegorz_w": "Gdy zginie: wtasuj go do swojej talii.", "rekin_mlot": "Tropiciel: ignoruje Strażników i widzi ukryte ryby.", "arowana": "Wejście: spójrz na 2 górne karty talii, jedną weź, drugą daj na spód. Gdy zginie: wraca na rękę.", "dumbo": "Zwykła ryba bez zdolności.", "wampirzyca": "Ile obrażeń zada, o tyle naprawia twoją łódkę (Naprawa).", "zloty_karp": "Na koniec twojej tury +1 kg do twojej siatki.", "boja": "Wybrana ryba bez Strażnika zostaje Strażnikiem.", "blystka": "Wystaw Błystkę 0/4 (Strażnik).", "papugoryba": "Zwykła ryba bez zdolności.", "wezor": "Zwykła ryba bez zdolności.", "rekin_goblin": "Zwykła ryba bez zdolności.", "potokowy": "Zwykła ryba bez zdolności.", "plotka": "Zwykła ryba bez zdolności.", "leszcz": "Zwykła ryba bez zdolności.", "bolen": "Zwykła ryba bez zdolności."};
+const KWTXT={"blazenek": "Wejście: Naprawa 2 (twoja łódka odzyskuje 2 życia).", "rozdymka": "Zwykła ryba bez zdolności.", "tunczyk": "Zwykła ryba bez zdolności.", "barrakuda": "Pęd: może atakować od razu.", "rekin": "Szał: gdy zabije rybę, może zaatakować jeszcze raz.", "napoleon": "Król rafy: twoje inne ryby z rafy mają +1 ataku.", "manta": "Strażnik. Opiekunka: ataki na inne twoje ryby są słabsze o 1.", "latarnik": "Wejście: najsilniejsza ryba rywala traci następny atak.", "kalmar": "Strażnik: rywal musi najpierw atakować tę rybę.", "karp": "Strażnik: rywal musi najpierw atakować tę rybę.", "brzana": "Strażnik: rywal musi najpierw atakować tę rybę.", "blystka_t": "Strażnik: rywal musi najpierw atakować tę rybę.", "latimeria": "Wejście: Naprawa 3 (twoja łódka odzyskuje 3 życia).", "losos": "Wejście: dobierz kartę.", "koi": "Na koniec twojej tury: Naprawa 2.", "szczupak": "Łowca: +2 obrażeń przeciw rybom z atakiem do 3.", "env_rzeka": "Twoje ryby z rzeki mają Skok (od razu atakują ryby). Druga Rzeka daje im też +1 ataku.", "sum": "Łup (gdy zabije rybę): Naprawa 2.", "sandacz": "Łup (gdy zabije rybę): najcięższa ryba z łowiska idzie do twojej siatki.", "pstrag": "Zwykła ryba bez zdolności.", "niszczuka": "Zwykła ryba bez zdolności.", "arapaima": "Skok: od razu może atakować ryby (nie gracza). Łuska: odporna na sztuczki i zasadzki rywala.", "lin": "Strażnik. Łuska: odporna na sztuczki i zasadzki rywala.", "wegorz_w": "Gdy zginie: wtasuj go do swojej talii.", "rekin_mlot": "Tropiciel: ignoruje Strażników i widzi ukryte ryby.", "arowana": "Wejście: spójrz na 2 górne karty talii, jedną weź, drugą daj na spód. Gdy zginie: wraca na rękę.", "dumbo": "Zwykła ryba bez zdolności.", "wampirzyca": "Ile obrażeń zada, o tyle naprawia twoją łódkę (Naprawa).", "zloty_karp": "Na koniec twojej tury +1 kg do twojej siatki.", "boja": "Wybrana ryba bez Strażnika zostaje Strażnikiem.", "blystka": "Wystaw Błystkę 0/4 (Strażnik).", "papugoryba": "Zwykła ryba bez zdolności.", "wezor": "Zwykła ryba bez zdolności.", "rekin_goblin": "Zwykła ryba bez zdolności.", "potokowy": "Zwykła ryba bez zdolności.", "plotka": "Zwykła ryba bez zdolności.", "leszcz": "Zwykła ryba bez zdolności.", "bolen": "Zwykła ryba bez zdolności."};
 const KWTAGS={"blazenek": ["Wejście", "Naprawa"], "barrakuda": ["Pęd"], "rekin": ["Szał"], "napoleon": ["Król rafy"], "manta": ["Strażnik", "Opiekunka"], "latarnik": ["Wejście"], "matwa": ["Atrament"], "kalmar": ["Strażnik"], "karp": ["Strażnik"], "brzana": ["Strażnik"], "blystka_t": ["Strażnik"], "latimeria": ["Wejście", "Naprawa"], "pirania": ["Ławica"], "losos": ["Wejście"], "koi": ["Naprawa"], "szczupak": ["Łowca"], "wegorz": ["Prąd"], "okon": ["Kumpel"], "sum": ["Łup", "Naprawa"], "sandacz": ["Łup"], "jesiotr": ["Pancerz"], "sledz": ["Wejście"], "arapaima": ["Skok", "Łuska"], "lin": ["Strażnik", "Łuska"], "wegorz_w": ["Gdy zginie"], "sum_olbrzym": ["Wejście"], "sielawa": ["Wejście"], "strzelczyk": ["Wejście"], "wielkogeb": ["Wejście"], "kielb": ["Wejście"], "plaszczka": ["Jad"], "fugu": ["Trucizna"], "rekin_mlot": ["Tropiciel"], "bojownik": ["Pojedynek"], "arowana": ["Wejście", "Gdy zginie"], "topor": ["Kamuflaż"], "wampirzyca": ["Naprawa"], "mietus": ["Nocny łowca"], "zloty_karp": [], "boja": ["Strażnik"], "blystka": ["Strażnik"], "konik": ["Wejście"], "murena": ["Chwyt"], "skrzydlica": ["Wejście"], "granik": ["Wejście"], "skorpena": ["Gdy zginie"], "wielorybi": ["Strażnik", "Wejście"], "pielegnica": ["Wejście"], "osmiornica": ["Wejście"], "zabnica": ["Strażnik", "Wabik"], "kolosalna": ["Wejście"], "palia": ["Zimna toń"], "wzdrega": ["Wejście"], "ukleja": [], "karas": ["Wejście"]};
 CARDS.forEach(c=>{if(KWTXT[c.id])c.txt=KWTXT[c.id];if(KWTAGS[c.id])c.tags=KWTAGS[c.id];});
 CARDS.forEach(c=>{if(c.txt==='Zwykła ryba bez zdolności.'){c.ab=null;c.tags=null;c.vanilla=1}});
@@ -3604,7 +3605,7 @@ function rulesSheet(){
     <h3>Karty jako znaczniki</h3>
     <p><b>Ciężarek</b> wsuń pod rybę, tak żeby było widać brzeg. Zostaje, dopóki ryba żyje.<br><b>Spławik</b> połóż na rybie rywala, a na początku swojej tury go rozpatrz.<br><b>Ciemność, Monsun, Słoik robaków</b> leżą odkryte przed tobą do twojej następnej tury, potem idą na stos.</p>
     <h3>Otoczenia</h3>
-    <p>Maks. 2, trzecie zastępuje jedno z twoich. Twoje ryby z tej wody dostają premię:<br>🪸 <b>Rafa:</b> +1 ataku, +1 życia.<br>🌑 <b>Głębiny:</b> +2 życia, a ryba z głębin leżąca bokiem po wpłynięciu jest nietykalna.<br>🌿 <b>Rzeka:</b> nowe ryby z rzeki od razu mogą atakować ryby (nie gracza).<br>🪷 <b>Jezioro:</b> +1 ataku, a łowienie kosztuje cię 1 przynętę mniej.</p>
+    <p>Maks. 2, trzecie zastępuje jedno z twoich. Twoje ryby z tej wody dostają premię:<br>🪸 <b>Rafa:</b> +1 ataku, +1 życia.<br>🌑 <b>Głębiny:</b> +2 życia, a ryba z głębin leżąca bokiem po wpłynięciu jest nietykalna.<br>🌿 <b>Rzeka:</b> nowe ryby z rzeki od razu mogą atakować ryby (nie gracza). Dwie Rzeki: do tego +1 ataku.<br>🪷 <b>Jezioro:</b> +1 ataku, a łowienie kosztuje cię 1 przynętę mniej.</p>
     <h3>Słowa kluczowe</h3>
     <p><b>Strażnik:</b> rywal musi najpierw atakować tę rybę.<br><b>Pęd:</b> atakuje już w turze wystawienia.<br><b>Wejście:</b> działa raz, gdy kładziesz rybę (także z łowiska).<br><b>Ukryta:</b> nie można jej zaatakować ani wskazać sztuczką.</p>
     <h3>Łowisko i trofea</h3>
